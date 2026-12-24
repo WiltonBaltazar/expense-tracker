@@ -4,13 +4,13 @@ import MonthSelector from '@/Components/MonthSelector';
 import { Head, useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { SOURCE_LABELS, frequencyForSource } from '@/lib/catalog';
 import { getStaggerMotionProps, staggerItem } from '@/lib/motion';
 import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
 
 const fmt  = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + ' MT';
 const fmtN = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
 
-const SOURCE_LABELS = { salario:'Salário', freelance:'Freelance', renda_passiva:'Renda Passiva', outro:'Outro' };
 const SOURCE_COLORS = { salario:'#00B679', freelance:'#D97706', renda_passiva:'#2563EB', outro:'#6B7280' };
 const FREQ_LABELS   = { semanal:'Semanal', quinzenal:'Quinzenal', mensal:'Mensal', bimestral:'Bimestral', trimestral:'Trimestral', semestral:'Semestral', anual:'Anual', unico:'Único' };
 
@@ -66,7 +66,7 @@ function IncomeForm({ onClose, income = null, currentMonth }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Fonte</label>
-                        <select value={data.source} onChange={e => setData('source', e.target.value)} className={inputCls}>
+                        <select value={data.source} onChange={e => setData(d => ({ ...d, source: e.target.value, frequency: frequencyForSource(e.target.value, d.frequency) }))} className={inputCls}>
                             {Object.entries(SOURCE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
                         {errors.source && <p className="text-[11px] text-red-500 mt-1">{errors.source}</p>}

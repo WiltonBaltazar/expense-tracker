@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Expense;
 use App\Models\User;
 use App\Models\UserSetting;
 use Carbon\Carbon;
@@ -110,15 +111,49 @@ class FinancialSplitterService
             ->sum('amount');
     }
 
-    public function getTotalMonthlyIncome(User $user): float
+    /**
+     * Expected monthly income as of the given month.
+     *
+     * Users log each salary as it arrives, so the same income exists once per
+     * month. Each source therefore counts only through its latest logged month;
+     * one-off income counts only in the month it was received.
+     */
+    public function getTotalMonthlyIncome(User $user, ?Carbon $month = null): float
     {
-        return $user->incomes->sum(fn ($income) => $income->monthlyAmount());
+        $month = $month ?? Carbon::now();
+        $monthKey = $month->format('Y-m');
+
+        return (float) $user->incomes
+            ->filter(fn ($income) => $income->received_at->format('Y-m') <= $monthKey)
+            ->groupBy(fn ($income) => $income->source.'|'.$income->frequency)
+            ->sum(function ($entries) use ($monthKey) {
+                $frequency = $entries->first()->frequency;
+
+                if ($frequency === 'unico') {
+                    return $entries
+                        ->filter(fn ($income) => $income->received_at->format('Y-m') === $monthKey)
+                        ->sum(fn ($income) => (float) $income->amount);
+                }
+
+                $latestKey = $entries->max(fn ($income) => $income->received_at->format('Y-m'));
+                $latest = $entries->filter(fn ($income) => $income->received_at->format('Y-m') === $latestKey);
+
+                // Weekly/fortnightly pay may be logged once or at every payment.
+                if (in_array($frequency, ['semanal', 'quinzenal'], true)) {
+                    return max(
+                        $latest->sum(fn ($income) => (float) $income->amount),
+                        $latest->sortByDesc('received_at')->first()->monthlyAmount()
+                    );
+                }
+
+                return $latest->sum(fn ($income) => $income->monthlyAmount());
+            });
     }
 
-    public function getBucketAllocations(User $user): array
+    public function getBucketAllocations(User $user, ?Carbon $month = null): array
     {
         $setting = $user->setting ?? $this->createDefaultSettings($user);
-        $totalIncome = $this->getTotalMonthlyIncome($user);
+        $totalIncome = $this->getTotalMonthlyIncome($user, $month);
 
         return [
             'renda_total' => $totalIncome,
@@ -159,16 +194,16 @@ class FinancialSplitterService
         $all = $oneTime->concat($recurring);
 
         return [
-            'necessidades' => $all->where('bucket', 'necessidades')->sum('amount'),
-            'desejos' => $all->where('bucket', 'desejos')->sum('amount'),
-            'total' => $all->sum('amount'),
+            'necessidades' => $all->where('bucket', 'necessidades')->sum(fn (Expense $e) => $e->amountInMonth()),
+            'desejos' => $all->where('bucket', 'desejos')->sum(fn (Expense $e) => $e->amountInMonth()),
+            'total' => $all->sum(fn (Expense $e) => $e->amountInMonth()),
         ];
     }
 
     public function getBucketStatus(User $user, ?Carbon $month = null): array
     {
         $month = $month ?? Carbon::now();
-        $allocations = $this->getBucketAllocations($user);
+        $allocations = $this->getBucketAllocations($user, $month);
         $spent = $this->getMonthlyExpensesByBucket($user, $month);
 
         $savingsAllocated = $allocations['economia']['valor'];

@@ -1,32 +1,28 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Modal from '@/Components/Modal';
 import MonthSelector from '@/Components/MonthSelector';
+import FlashToast from '@/Components/FlashToast';
+import ActionList from '@/Components/Dashboard/ActionList';
+import CategoryBreakdown from '@/Components/Dashboard/CategoryBreakdown';
+import MonthTrend from '@/Components/Dashboard/MonthTrend';
+import MonthVerdict from '@/Components/Dashboard/MonthVerdict';
+import { CategoryOptions, SOURCE_LABELS, categoryLabel, frequencyForSource } from '@/lib/catalog';
+import { fmtShort } from '@/lib/money';
 import { Head, Link, useForm, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { getStaggerMotionProps, staggerItem } from '@/lib/motion';
 import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
 
 const fmt  = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + ' MT';
 const fmtN = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
 
-const CATEGORIES = [
-    'Alimentacao','Moradia','Aluguel','Agua','Energia','Internet',
-    'Transporte','Combustivel','Saude','Farmacia','Educacao',
-    'Dizimo','Ofertas','Lazer','Vestuario','Assinaturas',
-    'Restaurantes','Telefone','Seguros','Manutencao',
-    'Empregada','Mercado','Beleza','Presentes','Viagem',
-    'Impostos','Taxas Bancarias','Outros',
-];
-
-const SOURCE_LABELS = { salario: 'Salário', freelance: 'Freelance', renda_passiva: 'Renda Passiva', outro: 'Outro' };
 const FREQ_LABELS   = { semanal: 'Semanal', quinzenal: 'Quinzenal', mensal: 'Mensal', bimestral: 'Bimestral', trimestral: 'Trimestral', semestral: 'Semestral', anual: 'Anual', unico: 'Único' };
 
 const inputCls = 'w-full px-3 py-2 rounded-lg bg-gray-50 border border-black/10 text-gray-900 text-[13px] outline-none focus:border-[#00B679]/50 focus:ring-2 focus:ring-[#00B679]/10 focus:bg-white transition-colors';
 
 const CloseBtn = ({ onClose }) => (
-    <button onClick={onClose} className="text-gray-300 hover:text-gray-500 transition-colors p-1 rounded">
+    <button type="button" onClick={onClose} aria-label="Fechar" className="text-gray-500 hover:text-gray-800 transition-colors p-2 -m-1 rounded">
         <svg width="16" height="16" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
@@ -72,7 +68,7 @@ function QuickExpenseModal({ show, onClose }) {
                         <div>
                             <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Categoria</label>
                             <select value={data.category} onChange={e => setData('category', e.target.value)} className={inputCls}>
-                                {CATEGORIES.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                                <CategoryOptions />
                             </select>
                         </div>
                         <div>
@@ -144,7 +140,7 @@ function QuickIncomeModal({ show, onClose }) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Fonte</label>
-                            <select value={data.source} onChange={e => setData('source', e.target.value)} className={inputCls}>
+                            <select value={data.source} onChange={e => setData(d => ({ ...d, source: e.target.value, frequency: frequencyForSource(e.target.value, d.frequency) }))} className={inputCls}>
                                 {Object.entries(SOURCE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                             </select>
                             {errors.source && <p className="text-[11px] text-red-500 mt-1">{errors.source}</p>}
@@ -252,9 +248,9 @@ function QuickGoalModal({ show, onClose }) {
 }
 
 // ── Savings Transfer Modal ────────────────────────────────────────────────────
-function SavingsTransferModal({ show, onClose }) {
+function SavingsTransferModal({ show, onClose, suggestedAmount = '' }) {
     const { data, setData, post, processing, reset } = useForm({
-        amount: '', note: '', transferred_at: new Date().toISOString().slice(0, 10),
+        amount: suggestedAmount, note: '', transferred_at: new Date().toISOString().slice(0, 10),
     });
 
     function handleSubmit(e) {
@@ -301,145 +297,52 @@ function SavingsTransferModal({ show, onClose }) {
     );
 }
 
-// ── Donut chart tooltip ───────────────────────────────────────────────────────
-const ChartTooltip = ({ active, payload }) => {
-    if (!active || !payload?.length) return null;
-    return (
-        <div className="bg-white border border-black/10 rounded-lg px-3 py-2 shadow-lg text-xs">
-            <p className="font-semibold text-gray-800">{payload[0].name}</p>
-            <p className="font-mono text-gray-600 mt-0.5">{fmt(payload[0].value)}</p>
-        </div>
-    );
-};
-
-// ── Summary header with donut chart ──────────────────────────────────────────
-function SummaryHeader({ allocations, bucketStatus, monthIncome }) {
-    const totalSpent   = bucketStatus.necessidades.gasto + bucketStatus.desejos.gasto + bucketStatus.economia.transferido;
-    const totalRemain  = bucketStatus.necessidades.restante + bucketStatus.desejos.restante + bucketStatus.economia.restante;
-    const isNeg        = totalRemain < 0;
-
-    const pieData = [
-        { name: 'Necessidades', value: bucketStatus.necessidades.gasto,        color: '#2563EB' },
-        { name: 'Desejos',      value: bucketStatus.desejos.gasto,             color: '#D97706' },
-        { name: 'Economia',     value: bucketStatus.economia.transferido || 0, color: '#00B679' },
-    ].filter(d => d.value > 0);
-
-    const alloc = [
-        { label: 'Necessidades', pct: allocations.necessidades.percentual, color: '#2563EB' },
-        { label: 'Desejos',      pct: allocations.desejos.percentual,      color: '#D97706' },
-        { label: 'Economia',     pct: allocations.economia.percentual,     color: '#00B679' },
-    ];
-
-    return (
-        <div className="bg-white rounded-xl border border-black/7 shadow-sm overflow-hidden">
-            <div className="flex h-1 rounded-t-xl overflow-hidden">
-                {alloc.map(a => (
-                    <div key={a.label} style={{ flex: a.pct, background: a.color }} />
-                ))}
-            </div>
-
-            <div className="p-5 sm:p-6">
-                <div className="flex flex-col sm:flex-row gap-6 items-start">
-                    <div className="flex-1 grid grid-cols-2 gap-x-8 gap-y-4">
-                        <div>
-                            <p className="text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest mb-1">Renda do Mês</p>
-                            <p className="font-mono text-2xl font-bold text-gray-900">{fmtN(monthIncome)}</p>
-                            <p className="text-[11px] text-gray-400 mt-0.5">MT</p>
-                        </div>
-                        <div>
-                            <p className="text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest mb-1">Saldo Restante</p>
-                            <p className={`font-mono text-2xl font-bold ${isNeg ? 'text-red-500' : 'text-[#00B679]'}`}>
-                                {isNeg ? '-' : ''}{fmtN(Math.abs(totalRemain))}
-                            </p>
-                            <p className="text-[11px] text-gray-400 mt-0.5">MT</p>
-                        </div>
-                        <div>
-                            <p className="text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest mb-1">Total Gasto</p>
-                            <p className="font-mono text-lg font-semibold text-red-500">- {fmtN(totalSpent)}</p>
-                            <p className="text-[11px] text-gray-400 mt-0.5">MT</p>
-                        </div>
-                        <div>
-                            <p className="text-[10.5px] font-semibold text-gray-400 uppercase tracking-widest mb-1">Renda Base</p>
-                            <p className="font-mono text-lg font-semibold text-gray-600">{fmtN(allocations.renda_total)}</p>
-                            <p className="text-[11px] text-gray-400 mt-0.5">MT estimado</p>
-                        </div>
-                    </div>
-
-                    {pieData.length > 0 && (
-                        <div className="hidden sm:flex flex-col items-center gap-3 sm:w-[180px]">
-                            <ResponsiveContainer width={150} height={150}>
-                                <PieChart>
-                                    <Pie data={pieData} cx="50%" cy="50%" innerRadius={42} outerRadius={62} paddingAngle={2} dataKey="value" stroke="none">
-                                        {pieData.map((entry, i) => (
-                                            <Cell key={i} fill={entry.color} />
-                                        ))}
-                                    </Pie>
-                                    <Tooltip content={<ChartTooltip />} />
-                                </PieChart>
-                            </ResponsiveContainer>
-                            <div className="flex flex-col gap-1.5 w-full">
-                                {pieData.map(d => (
-                                    <div key={d.name} className="flex items-center justify-between gap-2">
-                                        <div className="flex items-center gap-1.5">
-                                            <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: d.color }} />
-                                            <span className="text-[11px] text-gray-500">{d.name}</span>
-                                        </div>
-                                        <span className="font-mono text-[11px] font-semibold text-red-500">-{fmtN(d.value)}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </div>
-        </div>
-    );
-}
-
 // ── Budget buckets ────────────────────────────────────────────────────────────
-function BucketPanel({ bucketStatus }) {
+function BucketPanel({ allocations, bucketStatus, isCurrent }) {
     const buckets = [
-        { label: 'Necessidades', colorHex: '#2563EB', allocated: bucketStatus.necessidades.alocado, spent: bucketStatus.necessidades.gasto, remaining: bucketStatus.necessidades.restante },
-        { label: 'Desejos',      colorHex: '#D97706', allocated: bucketStatus.desejos.alocado,      spent: bucketStatus.desejos.gasto,      remaining: bucketStatus.desejos.restante },
-        { label: 'Economia',     colorHex: '#00B679', allocated: bucketStatus.economia.alocado,     spent: bucketStatus.economia.transferido, remaining: bucketStatus.economia.restante },
+        { key: 'necessidades', label: 'Necessidades', hint: 'O que não dá para adiar: casa, comida, transporte, saúde', color: '#2563EB', used: bucketStatus.necessidades.gasto },
+        { key: 'desejos',      label: 'Desejos',      hint: 'O que dá prazer mas pode esperar: restaurantes, lazer, roupa', color: '#D97706', used: bucketStatus.desejos.gasto },
+        { key: 'economia',     label: 'Economia',     hint: 'O que guarda para metas e imprevistos', color: '#00B679', used: bucketStatus.economia.transferido, saving: true },
     ];
 
     return (
-        <div className="bg-white rounded-xl border border-black/7 shadow-sm overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-black/6 flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-gray-900">Orçamento Mensal</span>
+        <section aria-labelledby="plan-title" className="bg-white rounded-xl border border-black/7 shadow-sm">
+            <div className="px-5 sm:px-6 pt-5 pb-1 flex items-start justify-between gap-4">
+                <div>
+                    <h3 id="plan-title" className="text-[16px] font-bold text-gray-900">O seu plano</h3>
+                    <p className="text-[13px] text-gray-500 mt-0.5">Como a renda se divide entre três destinos</p>
+                </div>
+                <Link href={route('settings.edit')} className="text-[13px] font-semibold text-brand-800 hover:underline py-1 flex-shrink-0">Ajustar</Link>
             </div>
-            {buckets.map((b, i) => {
-                const pct   = b.allocated > 0 ? Math.min(100, (b.spent / b.allocated) * 100) : 0;
-                const isOver = b.remaining < 0;
-                return (
-                    <div key={b.label} className={`px-5 py-3.5 ${i < buckets.length - 1 ? 'border-b border-black/5' : ''}`}>
-                        <div className="flex items-start justify-between mb-2 gap-2">
-                            <div className="flex items-center gap-2">
-                                <div className="w-2 h-2 rounded-full flex-shrink-0 mt-1" style={{ background: b.colorHex }} />
-                                <span className="text-[13.5px] font-medium text-gray-800">{b.label}</span>
+            <div className="px-5 sm:px-6 divide-y divide-gray-100">
+                {buckets.map(b => {
+                    const planned = Number(bucketStatus[b.key].alocado);
+                    const used = Number(b.used);
+                    const left = planned - used;
+                    const over = left < 0 && !b.saving;
+                    const status = b.saving
+                        ? (left > 0 ? `${isCurrent ? 'Falta' : 'Faltou'} guardar ${fmtShort(left)}` : 'Objetivo cumprido')
+                        : (over ? `Passou ${fmtShort(-left)}` : `${isCurrent ? 'Restam' : 'Sobraram'} ${fmtShort(left)}`);
+                    return (
+                        <div key={b.key} className="py-4">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                                <p className="text-[14.5px] font-semibold text-gray-900">
+                                    {b.label} <span className="font-normal text-gray-500">{Number(allocations[b.key].percentual)}%</span>
+                                </p>
+                                {planned > 0 && <p className={`text-[14px] font-semibold tabular-nums ${over ? 'text-red-600' : 'text-gray-900'}`}>{status}</p>}
                             </div>
-                            <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-                                <span className="font-mono text-[12px] text-gray-500 hidden sm:inline">
-                                    <span className="text-red-500">-{fmtN(b.spent)}</span>
-                                    <span className="text-gray-300 mx-1">/</span>
-                                    {fmtN(b.allocated)}
-                                </span>
-                                <span className={`font-mono text-[12px] font-semibold ${isOver ? 'text-red-500' : 'text-[#00B679]'}`}>
-                                    {isOver ? '-' : ''}{fmt(Math.abs(b.remaining))}
-                                </span>
-                                <span className={`text-[10.5px] font-semibold px-2 py-0.5 rounded-full min-w-[52px] text-center ${isOver ? 'bg-red-50 text-red-600' : 'bg-green-50 text-[#00916A]'}`}>
-                                    {isOver ? 'Excedido' : 'OK'}
-                                </span>
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 mt-0.5 text-[13px] text-gray-500">
+                                <p>{b.hint}</p>
+                                <p className="tabular-nums">{fmtShort(used)} de {fmtShort(planned)}</p>
+                            </div>
+                            <div aria-hidden="true" className="h-1.5 bg-gray-100 rounded-full overflow-hidden mt-2.5">
+                                <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${planned > 0 ? Math.min(100, (used / planned) * 100) : 0}%`, background: over ? '#DC2626' : b.color }} />
                             </div>
                         </div>
-                        <div className="h-1.5 bg-black/5 rounded-full overflow-hidden">
-                            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(100, pct)}%`, background: isOver ? '#EF4444' : b.colorHex }} />
-                        </div>
-                    </div>
-                );
-            })}
-        </div>
+                    );
+                })}
+            </div>
+        </section>
     );
 }
 
@@ -450,13 +353,12 @@ function SavingsCard({ economia, savingsTransfers, onAddSaving }) {
     }
 
     const pct    = economia.alocado > 0 ? Math.min(100, Math.round((economia.transferido / economia.alocado) * 100)) : 0;
-    const isOver = economia.restante < 0;
 
     return (
         <div className="bg-white rounded-xl border border-black/7 shadow-sm">
             <div className="px-5 py-3.5 border-b border-black/6 flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-gray-900">Transferências para Economia</span>
-                <button onClick={onAddSaving} className="text-[12px] font-semibold text-[#00B679] bg-[#00B679]/8 border-none rounded-md px-3 py-1 cursor-pointer hover:bg-[#00B679]/15 transition-colors">
+                <button onClick={onAddSaving} className="text-[12px] font-semibold text-brand-800 bg-[#00B679]/8 border-none rounded-md px-3 py-1 cursor-pointer hover:bg-[#00B679]/15 transition-colors">
                     + Registrar
                 </button>
             </div>
@@ -464,14 +366,14 @@ function SavingsCard({ economia, savingsTransfers, onAddSaving }) {
             <div className="px-5 py-3.5">
                 <div className="flex items-center justify-between mb-1.5">
                     <span className="text-[12px] text-gray-500 font-mono">
-                        <span className={isOver ? 'text-red-500' : 'text-[#00B679]'}>{fmt(economia.transferido)}</span>
+                        <span className="text-brand-800">{fmt(economia.transferido)}</span>
                         <span className="text-gray-300 mx-1">/</span>
                         {fmt(economia.alocado)}
                     </span>
-                    <span className={`text-[11px] font-semibold ${isOver ? 'text-red-500' : 'text-gray-400'}`}>{pct}% transferido</span>
+                    <span className="text-[12px] font-semibold text-gray-500">{pct}% transferido</span>
                 </div>
                 <div className="h-1.5 bg-black/5 rounded-full overflow-hidden">
-                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: isOver ? '#EF4444' : '#00B679' }} />
+                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: '#00B679' }} />
                 </div>
             </div>
 
@@ -480,12 +382,12 @@ function SavingsCard({ economia, savingsTransfers, onAddSaving }) {
                     {savingsTransfers.map(t => (
                         <div key={t.id} className="flex items-center justify-between py-2 border-b border-black/4 last:border-0">
                             <div className="min-w-0">
-                                <span className="font-mono text-[12.5px] font-semibold text-[#00B679]">{fmt(t.amount)}</span>
-                                {t.note && <span className="text-[11px] text-gray-400 ml-2">{t.note}</span>}
+                                <span className="font-mono text-[12.5px] font-semibold text-brand-800">{fmt(t.amount)}</span>
+                                {t.note && <span className="text-[11px] text-gray-500 ml-2">{t.note}</span>}
                             </div>
                             <div className="flex items-center gap-3 flex-shrink-0">
-                                <span className="text-[11px] text-gray-400">{new Date(t.transferred_at).toLocaleDateString('pt-BR')}</span>
-                                <button onClick={() => handleDelete(t.id)} className="text-gray-300 hover:text-red-400 transition-colors p-1 rounded">
+                                <span className="text-[11px] text-gray-500">{new Date(t.transferred_at).toLocaleDateString('pt-BR')}</span>
+                                <button onClick={() => handleDelete(t.id)} aria-label={`Remover transferência de ${fmt(t.amount)}`} className="text-gray-500 hover:text-red-600 transition-colors p-2.5 -mr-2.5 rounded">
                                     <svg width="12" height="12" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                                 </button>
                             </div>
@@ -508,9 +410,9 @@ function WeeklyCard({ weeklyBudget }) {
             <div className="flex items-center justify-between mb-3">
                 <div>
                     <p className="text-[13.5px] font-semibold text-gray-900">Orçamento Semanal · Desejos</p>
-                    <p className="text-[11px] text-gray-400 mt-0.5">{week_start} – {week_end}</p>
+                    <p className="text-[11px] text-gray-500 mt-0.5">{week_start} – {week_end}</p>
                 </div>
-                <span className={`text-[10.5px] font-semibold px-2.5 py-1 rounded-full ${isOver ? 'bg-red-50 text-red-600' : 'bg-green-50 text-[#00916A]'}`}>
+                <span className={`text-[10.5px] font-semibold px-2.5 py-1 rounded-full ${isOver ? 'bg-red-50 text-red-600' : 'bg-green-50 text-brand-800'}`}>
                     {isOver ? 'Excedido' : `${pct_spent}% usado`}
                 </span>
             </div>
@@ -522,11 +424,11 @@ function WeeklyCard({ weeklyBudget }) {
             <div className="grid grid-cols-3 gap-3 text-center">
                 {[
                     { lbl: 'Semanal',  val: allowance,           negative: false, clr: 'text-gray-700' },
-                    { lbl: 'Gasto',    val: spent,               negative: true,  clr: 'text-red-500' },
-                    { lbl: 'Restante', val: Math.abs(remaining), negative: false, clr: isOver ? 'text-red-500' : 'text-[#00B679]' },
+                    { lbl: 'Gasto',    val: spent,               negative: true,  clr: 'text-red-600' },
+                    { lbl: 'Restante', val: Math.abs(remaining), negative: false, clr: isOver ? 'text-red-600' : 'text-brand-800' },
                 ].map(d => (
                     <div key={d.lbl}>
-                        <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">{d.lbl}</p>
+                        <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-widest mb-1">{d.lbl}</p>
                         <p className={`font-mono text-[12.5px] font-semibold ${d.clr}`}>
                             {d.negative ? '- ' : ''}{fmtN(d.val)}
                         </p>
@@ -542,7 +444,7 @@ function GoalItem({ goal }) {
     return (
         <div className="flex items-center gap-3 py-2.5 border-b border-black/5 last:border-0">
             <div className="w-9 h-9 rounded-full bg-[#00B679]/10 flex items-center justify-center flex-shrink-0">
-                <span className="text-[11.5px] font-bold text-[#00B679]">{goal.progresso}%</span>
+                <span className="text-[11.5px] font-bold text-brand-800">{goal.progresso}%</span>
             </div>
             <div className="flex-1 min-w-0">
                 <p className="text-[13.5px] font-medium text-gray-800 truncate">{goal.name}</p>
@@ -552,7 +454,7 @@ function GoalItem({ goal }) {
             </div>
             <div className="text-right flex-shrink-0">
                 <p className="font-mono text-[12px] font-semibold text-gray-800">{fmtN(goal.current_amount)}</p>
-                <p className="text-[11px] text-gray-400 mt-0.5">/ {fmtN(goal.target_amount)}</p>
+                <p className="text-[11px] text-gray-500 mt-0.5">/ {fmtN(goal.target_amount)}</p>
             </div>
         </div>
     );
@@ -565,25 +467,25 @@ function ExpenseItem({ expense, isLast }) {
 
     return (
         <div className={`flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 transition-colors ${isLast ? '' : 'border-b border-black/5'}`}>
-            <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-[13px] font-bold" style={{ background: isNeeds ? '#2563EB18' : '#D9770618', color: isNeeds ? '#2563EB' : '#D97706' }}>
+            <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-[13px] font-bold" style={{ background: isNeeds ? '#2563EB18' : '#D9770618', color: isNeeds ? '#1D4ED8' : '#B45309' }}>
                 {initial}
             </div>
             <div className="flex-1 min-w-0">
                 <p className="text-[13.5px] font-medium text-gray-800 truncate">{expense.description}</p>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full" style={{ background: isNeeds ? '#2563EB10' : '#D9770610', color: isNeeds ? '#2563EB' : '#D97706' }}>
+                    <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full" style={{ background: isNeeds ? '#2563EB10' : '#D9770610', color: isNeeds ? '#1D4ED8' : '#B45309' }}>
                         {isNeeds ? 'Necessidades' : 'Desejos'}
                     </span>
-                    <span className="text-[11px] text-gray-400">{expense.category}</span>
+                    <span className="text-[11px] text-gray-500">{categoryLabel(expense.category)}</span>
                 </div>
             </div>
-            <span className="font-mono text-[13.5px] font-semibold text-red-500 flex-shrink-0">- {fmtN(expense.amount)}</span>
+            <span className="font-mono text-[13.5px] font-semibold text-red-600 flex-shrink-0">- {fmtN(expense.amount)}</span>
         </div>
     );
 }
 
 // ── Page ─────────────────────────────────────────────────────────────────────
-export default function Dashboard({ allocations, bucketStatus, goals, recentExpenses, monthIncome, weeklyBudget, savingsTransfers, currentMonth }) {
+export default function Dashboard({ allocations, bucketStatus, goals, recentExpenses, insights, weeklyBudget, savingsTransfers, currentMonth }) {
     const page = usePage();
     const user = page.props.auth?.user;
     const features = page.props.auth?.subscription?.features ?? {};
@@ -591,6 +493,7 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
     const [showIncomeModal, setShowIncomeModal] = useState(false);
     const [showGoalModal, setShowGoalModal] = useState(false);
     const [showSavingsModal, setShowSavingsModal] = useState(false);
+    const [suggestedSaving, setSuggestedSaving] = useState('');
     const [fabOpen, setFabOpen] = useState(false);
     const { reduceMotion } = useMotionPreference();
     const staggerProps = getStaggerMotionProps(reduceMotion);
@@ -604,6 +507,11 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
     const canGoals = hasFeature('goals');
     const canSavingsWallet = hasFeature('savings_wallet');
     const hasFabActions = canGoals || canIncomes || canExpenses;
+
+    function openSavings(amount = '') {
+        setSuggestedSaving(amount);
+        setShowSavingsModal(true);
+    }
 
     const headerQuickAction = canExpenses
         ? { label: '+ Nova Despesa', onClick: () => setShowExpenseModal(true) }
@@ -631,11 +539,12 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
             }
         >
             <Head title="Painel" />
+            <FlashToast />
 
             {canExpenses && <QuickExpenseModal show={showExpenseModal} onClose={() => setShowExpenseModal(false)} />}
             {canIncomes && <QuickIncomeModal show={showIncomeModal} onClose={() => setShowIncomeModal(false)} />}
             {canGoals && <QuickGoalModal show={showGoalModal} onClose={() => setShowGoalModal(false)} />}
-            {canSavingsWallet && <SavingsTransferModal show={showSavingsModal} onClose={() => setShowSavingsModal(false)} />}
+            {canSavingsWallet && <SavingsTransferModal key={suggestedSaving} suggestedAmount={suggestedSaving} show={showSavingsModal} onClose={() => setShowSavingsModal(false)} />}
 
             <motion.div
                 className="max-w-[1100px] mx-auto px-5 sm:px-6 lg:px-8 py-5 pb-10 space-y-4"
@@ -645,34 +554,48 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
             >
 
                 <motion.div variants={staggerItem}>
-                    <SummaryHeader allocations={allocations} bucketStatus={bucketStatus} monthIncome={monthIncome} />
+                    <MonthVerdict insights={insights} bucketStatus={bucketStatus} />
                 </motion.div>
 
                 <motion.div variants={staggerItem}>
-                    <BucketPanel bucketStatus={bucketStatus} />
-                </motion.div>
-
-                {canSavingsWallet && (
-                    <motion.div variants={staggerItem}>
-                        <SavingsCard
-                            economia={bucketStatus.economia}
-                            savingsTransfers={savingsTransfers}
-                            onAddSaving={() => setShowSavingsModal(true)}
-                        />
-                    </motion.div>
-                )}
-
-                <motion.div variants={staggerItem}>
-                    <WeeklyCard weeklyBudget={weeklyBudget} />
+                    <ActionList
+                        insights={insights}
+                        month={currentMonth}
+                        hasFeature={hasFeature}
+                        onSave={openSavings}
+                        onIncome={() => setShowIncomeModal(true)}
+                    />
                 </motion.div>
 
                 <motion.div variants={staggerItem} className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <CategoryBreakdown insights={insights} month={currentMonth} canOpen={canExpenses} />
+                    <MonthTrend insights={insights} month={currentMonth} />
+                </motion.div>
+
+                <motion.div variants={staggerItem}>
+                    <BucketPanel isCurrent={insights.is_current} allocations={allocations} bucketStatus={bucketStatus} />
+                </motion.div>
+
+                {(canSavingsWallet || insights.is_current) && (
+                    <motion.div variants={staggerItem} className={`grid grid-cols-1 gap-4 items-start ${canSavingsWallet && insights.is_current ? 'lg:grid-cols-2' : ''}`}>
+                        {canSavingsWallet && (
+                            <SavingsCard
+                                economia={bucketStatus.economia}
+                                savingsTransfers={savingsTransfers}
+                                onAddSaving={() => openSavings()}
+                            />
+                        )}
+                        {insights.is_current && <WeeklyCard weeklyBudget={weeklyBudget} />}
+                    </motion.div>
+                )}
+
+                <motion.div variants={staggerItem} className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
 
                     {canGoals && (
                         <motion.div whileHover={reduceMotion ? undefined : { y: -2 }} transition={{ duration: reduceMotion ? 0 : 0.2 }} className="bg-white rounded-xl border border-black/7 shadow-sm">
                             <div className="px-5 py-3.5 border-b border-black/6 flex items-center justify-between">
                                 <span className="text-[13px] font-semibold text-gray-900">Metas</span>
-                                <Link href={route('goals.index')} className="text-[12px] font-semibold text-[#00B679] hover:underline">Ver todas</Link>
+                                <Link href={route('goals.index')} className="text-[12px] font-semibold text-brand-800 hover:underline">Ver todas</Link>
                             </div>
                             <div className="px-5 py-2">
                                 {goals.length > 0
@@ -692,10 +615,10 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
                         <motion.div whileHover={reduceMotion ? undefined : { y: -2 }} transition={{ duration: reduceMotion ? 0 : 0.2 }} className="bg-white rounded-xl border border-black/7 shadow-sm">
                             <div className="px-5 py-3.5 border-b border-black/6 flex items-center justify-between">
                                 <span className="text-[13px] font-semibold text-gray-900">Despesas Recentes</span>
-                                <Link href={route('expenses.index')} className="text-[12px] font-semibold text-[#00B679] hover:underline">Ver todas</Link>
+                                <Link href={route('expenses.index')} className="text-[12px] font-semibold text-brand-800 hover:underline">Ver todas</Link>
                             </div>
                             {recentExpenses.length > 0
-                                ? recentExpenses.map((e, i) => <ExpenseItem key={e.id} expense={e} isLast={i === recentExpenses.length - 1} />)
+                                ? recentExpenses.slice(0, 6).map((e, i, list) => <ExpenseItem key={e.id} expense={e} isLast={i === list.length - 1} />)
                                 : (
                                     <div className="text-center py-8 px-5">
                                         <p className="text-[13px] text-gray-500 mb-3">Nenhuma despesa registrada</p>
@@ -729,7 +652,7 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
                                         whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                                     >
                                         <span className="text-[12px] font-semibold text-gray-700">Nova Meta</span>
-                                        <span className="w-7 h-7 rounded-full bg-[#00B679]/10 flex items-center justify-center text-[#00B679]">
+                                        <span className="w-7 h-7 rounded-full bg-[#00B679]/10 flex items-center justify-center text-brand-800">
                                             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22" /></svg>
                                         </span>
                                     </motion.button>
@@ -743,7 +666,7 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
                                         whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                                     >
                                         <span className="text-[12px] font-semibold text-gray-700">Nova Renda</span>
-                                        <span className="w-7 h-7 rounded-full bg-[#00B679]/10 flex items-center justify-center text-[#00B679]">
+                                        <span className="w-7 h-7 rounded-full bg-[#00B679]/10 flex items-center justify-center text-brand-800">
                                             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0" /></svg>
                                         </span>
                                     </motion.button>
@@ -757,7 +680,7 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
                                         whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                                     >
                                         <span className="text-[12px] font-semibold text-gray-700">Nova Despesa</span>
-                                        <span className="w-7 h-7 rounded-full bg-[#00B679]/10 flex items-center justify-center text-[#00B679]">
+                                        <span className="w-7 h-7 rounded-full bg-[#00B679]/10 flex items-center justify-center text-brand-800">
                                             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5h18M7.5 15h1.5" /></svg>
                                         </span>
                                     </motion.button>
@@ -769,6 +692,8 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
                     <motion.button
                         onClick={() => setFabOpen((v) => !v)}
                         title={fabOpen ? 'Fechar ações rápidas' : 'Ações rápidas'}
+                        aria-label={fabOpen ? 'Fechar ações rápidas' : 'Ações rápidas'}
+                        aria-expanded={fabOpen}
                         className="w-[52px] h-[52px] lg:w-14 lg:h-14 rounded-full bg-[#00B679] border-none cursor-pointer flex items-center justify-center shadow-lg shadow-[#00B679]/30 hover:scale-105 active:scale-95 transition-transform"
                         whileHover={reduceMotion ? undefined : { scale: 1.05 }}
                         whileTap={reduceMotion ? undefined : { scale: 0.93 }}

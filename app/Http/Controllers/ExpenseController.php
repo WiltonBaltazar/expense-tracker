@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Expense;
+use App\Services\SpendingInsightsService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class ExpenseController extends Controller
 {
+    public function __construct(
+        private SpendingInsightsService $insights
+    ) {}
+
     public function index(Request $request)
     {
         $user = $request->user();
@@ -43,10 +48,10 @@ class ExpenseController extends Controller
 
         // Monthly totals for summary
         $allExpenses = $oneTimeExpenses->concat($recurringExpenses);
-        $monthTotal = $allExpenses->sum('amount');
+        $monthTotal = $allExpenses->sum(fn (Expense $e) => $e->amountInMonth());
         $byBucket = [
-            'necessidades' => $allExpenses->where('bucket', 'necessidades')->sum('amount'),
-            'desejos' => $allExpenses->where('bucket', 'desejos')->sum('amount'),
+            'necessidades' => $allExpenses->where('bucket', 'necessidades')->sum(fn (Expense $e) => $e->amountInMonth()),
+            'desejos' => $allExpenses->where('bucket', 'desejos')->sum(fn (Expense $e) => $e->amountInMonth()),
         ];
 
         // ── Budget limits ──────────────────────────────────────────────────────
@@ -55,31 +60,16 @@ class ExpenseController extends Controller
         // Spending per category this month (all expenses)
         $categoryTotals = $allExpenses
             ->groupBy('category')
-            ->map(fn ($items) => (float) $items->sum('amount'))
+            ->map(fn ($items) => (float) $items->sum(fn (Expense $e) => $e->amountInMonth()))
             ->toArray();
 
         // ── Spending Insights ──────────────────────────────────────────────────
-        // Last month expenses for comparison
-        $lastMonthStart = $month->copy()->subMonth()->startOfMonth();
-        $lastMonthEnd   = $month->copy()->subMonth()->endOfMonth();
-
-        $lastOneTime = $user->expenses()
-            ->where('is_recurring', false)
-            ->whereBetween('spent_at', [$lastMonthStart, $lastMonthEnd])
-            ->get();
-
-        $lastRecurring = $user->expenses()
-            ->where('is_recurring', true)
-            ->where('spent_at', '<=', $lastMonthEnd)
-            ->get()
-            ->filter(fn ($expense) => $expense->appliesInMonth($lastMonthStart))
-            ->values();
-
-        $lastAllExpenses = $lastOneTime->concat($lastRecurring);
+        // Same stretch of the previous month, so a month in progress compares fairly
+        $lastAllExpenses = $this->insights->previousPeriodExpenses($user, $month);
 
         $lastCategoryTotals = $lastAllExpenses
             ->groupBy('category')
-            ->map(fn ($items) => (float) $items->sum('amount'))
+            ->map(fn ($items) => (float) $items->sum(fn (Expense $e) => $e->amountInMonth()))
             ->toArray();
 
         // Top 3 categories this month
@@ -117,7 +107,8 @@ class ExpenseController extends Controller
         $insights = [
             'topCategories' => $topCategories,
             'momChanges' => $momChanges,
-            'lastMonthTotal' => (float) $lastAllExpenses->sum('amount'),
+            'comparisonLabel' => $this->insights->comparisonLabel($month),
+            'lastMonthTotal' => (float) $lastAllExpenses->sum(fn (Expense $e) => $e->amountInMonth()),
         ];
 
         return Inertia::render('Expenses/Index', [

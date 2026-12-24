@@ -52,9 +52,21 @@ class Expense extends Model
         };
     }
 
+    /**
+     * What this expense costs in a month it applies to. Weekly and fortnightly
+     * charges repeat within the month; longer cycles are charged in full.
+     */
+    public function amountInMonth(): float
+    {
+        return $this->is_recurring && in_array($this->frequency, ['semanal', 'quinzenal'], true)
+            ? $this->monthlyAmount()
+            : (float) $this->amount;
+    }
+
     public function appliesInMonth(\Carbon\Carbon $month): bool
     {
         $startDate = $this->spent_at;
+        $firstMonth = $startDate->copy()->startOfMonth();
         $monthStart = $month->copy()->startOfMonth();
         $monthEnd = $month->copy()->endOfMonth();
 
@@ -68,9 +80,9 @@ class Expense extends Model
 
         return match ($this->frequency) {
             'semanal', 'quinzenal', 'mensal' => true,
-            'bimestral' => $startDate->diffInMonths($monthStart) % 2 === 0,
-            'trimestral' => $startDate->diffInMonths($monthStart) % 3 === 0,
-            'semestral' => $startDate->diffInMonths($monthStart) % 6 === 0,
+            'bimestral' => (int) round($firstMonth->diffInMonths($monthStart)) % 2 === 0,
+            'trimestral' => (int) round($firstMonth->diffInMonths($monthStart)) % 3 === 0,
+            'semestral' => (int) round($firstMonth->diffInMonths($monthStart)) % 6 === 0,
             'anual' => $startDate->month === $monthStart->month,
             default => true,
         };

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\FinancialSplitterService;
+use App\Services\SpendingInsightsService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -10,13 +11,14 @@ use Inertia\Inertia;
 class DashboardController extends Controller
 {
     public function __construct(
-        private FinancialSplitterService $splitter
+        private FinancialSplitterService $splitter,
+        private SpendingInsightsService $insights
     ) {}
 
     public function index(Request $request)
     {
         $user = $request->user();
-        $user->load(['incomes', 'expenses', 'goals', 'setting', 'savingsTransfers']);
+        $user->load(['incomes', 'expenses', 'goals', 'setting', 'savingsTransfers', 'budgetLimits']);
 
         $month = $request->query('month')
             ? Carbon::parse($request->query('month'))
@@ -31,7 +33,7 @@ class DashboardController extends Controller
         $startOfMonth = $month->copy()->startOfMonth();
         $endOfMonth   = $month->copy()->endOfMonth();
 
-        $allocations  = $this->splitter->getBucketAllocations($user);
+        $allocations  = $this->splitter->getBucketAllocations($user, $month);
         $bucketStatus = $this->splitter->getBucketStatus($user, $month);
         $topWants     = $this->splitter->getTopWantsExpenses($user, $month);
         $weeklyBudget = $this->splitter->getWeeklyBudget($user);
@@ -82,6 +84,7 @@ class DashboardController extends Controller
             'recentExpenses'   => $recentExpenses,
             'topWants'         => $topWants,
             'monthIncome'      => $monthIncome,
+            'insights'         => $this->insights->forMonth($user, $month),
             'weeklyBudget'      => $weeklyBudget,
             'savingsTransfers'  => $savingsTransfers,
             'currentMonth'     => $month->format('Y-m'),

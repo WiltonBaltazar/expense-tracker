@@ -33,6 +33,8 @@ export default {
                     950: '#003324',
                 },
             },
+            // Steps the components use that Tailwind's default scale lacks
+            opacity: { 4: '0.04', 6: '0.06', 7: '0.07', 8: '0.08' },
             borderRadius: {
                 '2xl': '1rem',
                 '3xl': '1.5rem',
