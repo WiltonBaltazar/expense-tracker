@@ -26,6 +26,8 @@ RUN apk add --no-cache \
     git \
     libxml2-dev \
     oniguruma-dev \
+    libzip-dev \
+    libpng-dev \
     icu-dev \
     mysql-client \
     $PHPIZE_DEPS
@@ -37,6 +39,8 @@ RUN docker-php-ext-install \
     mbstring \
     xml \
     bcmath \
+    gd \
+    zip \
     intl \
     opcache
 

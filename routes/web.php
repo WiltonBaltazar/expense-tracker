@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AnnualController;
+use App\Http\Controllers\ExcelExportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataResetController;
 use App\Http\Controllers\ExpenseController;
@@ -55,6 +56,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->get('/anual', AnnualController::class)
         ->name('annual.index');
 
+    Route::middleware(['feature:dashboard', 'throttle:20,1'])
+        ->get('/anual/{year}/excel', [ExcelExportController::class, 'year'])
+        ->whereNumber('year')
+        ->name('annual.export');
+
     // Incomes
     Route::middleware('feature:incomes')->group(function () {
         Route::get('/rendas', [IncomeController::class, 'index'])->name('incomes.index');
@@ -93,6 +99,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Settings
     Route::get('/ajustes', [SettingController::class, 'edit'])->name('settings.edit');
     Route::put('/ajustes', [SettingController::class, 'update'])->name('settings.update');
+    Route::middleware('throttle:20,1')
+        ->get('/ajustes/dados/excel', [ExcelExportController::class, 'everything'])
+        ->name('settings.data.export');
     Route::delete('/ajustes/dados', DataResetController::class)->name('settings.data.reset');
     Route::post('/ajustes/subscricao/renovar', [SettingController::class, 'renewSubscription'])->name('settings.subscription.renew');
 

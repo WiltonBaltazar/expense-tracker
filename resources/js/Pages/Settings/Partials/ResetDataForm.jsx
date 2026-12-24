@@ -34,6 +34,18 @@ export default function ResetDataForm({ counts }) {
     }
 
     return (
+        <div className="space-y-4">
+        {items.length > 0 && (
+            <div className="bg-white rounded-xl border border-black/7 shadow-sm p-6 sm:p-7">
+                <h3 className="text-[15px] font-bold text-gray-900 mb-1">Guardar uma cópia</h3>
+                <p className="text-[13.5px] text-gray-600 leading-relaxed">
+                    Um ficheiro Excel com todos os seus registros e o resumo de cada ano.
+                </p>
+                <a href={route('settings.data.export')} className="mt-5 inline-flex items-center min-h-[40px] px-4 rounded-lg text-[13px] font-semibold text-brand-800 bg-brand-50 hover:bg-brand-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+                    Exportar tudo para Excel
+                </a>
+            </div>
+        )}
         <div className="bg-white rounded-xl border border-black/7 shadow-sm p-6 sm:p-7">
             <h3 className="text-[15px] font-bold text-gray-900 mb-1">Apagar todos os dados</h3>
             <p className="text-[13.5px] text-gray-600 leading-relaxed">
@@ -55,6 +67,9 @@ export default function ResetDataForm({ counts }) {
                     <ul className="list-disc pl-5 mt-2 text-[13.5px] text-gray-900 space-y-0.5">
                         {items.map(i => <li key={i}>{i}</li>)}
                     </ul>
+                    <p className="text-[13.5px] text-gray-600 mt-3">
+                        Quer guardar primeiro? <a href={route('settings.data.export')} className="font-semibold text-brand-800 underline underline-offset-2">Exportar para Excel</a>
+                    </p>
                     <label htmlFor="reset-password" className="block text-[13px] font-semibold text-gray-700 mt-5 mb-1.5">Confirme com a sua senha</label>
                     <input id="reset-password" ref={passwordInput} type="password" autoComplete="current-password" autoFocus
                         value={data.password} onChange={e => setData('password', e.target.value)}
@@ -70,6 +85,7 @@ export default function ResetDataForm({ counts }) {
                     </div>
                 </form>
             </Modal>
+        </div>
         </div>
     );
 }

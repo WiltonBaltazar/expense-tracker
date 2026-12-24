@@ -60,7 +60,7 @@ class AnnualSummaryService
 
             return $user->expenses
                 ->filter(fn (Expense $e) => $e->appliesInMonth($month))
-                ->map(fn (Expense $e) => [$key, $e->category, $e->amountInMonth()]);
+                ->map(fn (Expense $e) => [$key, $e->category, $e->amountInMonth(), $e->bucket]);
         });
 
         $categories = $this->rows($elapsed, $charges, fn (string $category) => FinanceCatalog::categoryLabel($category));
@@ -88,6 +88,7 @@ class AnnualSummaryService
             'income' => [...$income, 'rows' => $incomes->all()],
             'groups' => $groups->all(),
             'expenses' => $expenses,
+            'buckets' => $this->rows($elapsed, $charges->map(fn ($c) => [$c[0], $c[3], $c[2]]), fn (string $bucket) => ucfirst($bucket))->keyBy('key')->all(),
             'savings' => $savings,
             'balance' => $this->subtract($income, $expenses),
         ];
@@ -95,7 +96,7 @@ class AnnualSummaryService
 
     /**
      * @param  Collection<int, string>  $elapsed  month keys to include
-     * @param  Collection<int, array{0: string, 1: string, 2: float}>  $entries  month key, row key, amount
+     * @param  Collection<int, array{0: string, 1: string, 2: float, 3?: string}>  $entries  month key, row key, amount
      */
     private function rows(Collection $elapsed, Collection $entries, callable $label): Collection
     {
