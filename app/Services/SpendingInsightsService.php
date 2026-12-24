@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Expense;
 use App\Models\User;
+use App\Support\FinanceCatalog;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
@@ -16,13 +17,6 @@ class SpendingInsightsService
     private const MONTHS = [
         1 => 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
         'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
-    ];
-
-    private const CATEGORY_LABELS = [
-        'Alimentacao' => 'Alimentação', 'Agua' => 'Água', 'Combustivel' => 'Combustível',
-        'Saude' => 'Saúde', 'Farmacia' => 'Farmácia', 'Educacao' => 'Educação',
-        'Dizimo' => 'Dízimo', 'Vestuario' => 'Vestuário', 'Manutencao' => 'Manutenção',
-        'Taxas Bancarias' => 'Taxas Bancárias',
     ];
 
     private const MAX_ACTIONS = 4;
@@ -199,7 +193,7 @@ class SpendingInsightsService
 
                 return [
                     'category' => $category,
-                    'label' => self::CATEGORY_LABELS[$category] ?? $category,
+                    'label' => FinanceCatalog::categoryLabel($category),
                     'amount' => $amount,
                     'wants_amount' => (float) $items->where('bucket', 'desejos')->sum(fn (Expense $e) => $e->amountInMonth()),
                     'pct' => $spent > 0 ? (int) round($amount / $spent * 100) : 0,

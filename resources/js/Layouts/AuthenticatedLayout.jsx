@@ -5,6 +5,8 @@ import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
 
 const NAV_ITEMS = [
     { name: 'painel',   label: 'Painel',    href: 'dashboard',     match: 'dashboard', feature: 'dashboard'   },
+    // Phones reach it from the dashboard: the bottom bar has no room for another tab
+    { name: 'anual',    label: 'Visão anual', href: 'annual.index', match: 'annual.*', feature: 'dashboard', desktopOnly: true },
     { name: 'rendas',   label: 'Rendas',    href: 'incomes.index', match: 'incomes.*', feature: 'incomes'   },
     { name: 'despesas', label: 'Despesas',  href: 'expenses.index',match: 'expenses.*', feature: 'expenses'  },
     { name: 'metas',    label: 'Metas',     href: 'goals.index',   match: 'goals.*', feature: 'goals'     },
@@ -16,6 +18,11 @@ const NAV_ICONS = {
     painel: (
         <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+        </svg>
+    ),
+    anual: (
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
         </svg>
     ),
     rendas: (
@@ -207,7 +214,7 @@ export default function AuthenticatedLayout({ header, children }) {
             {/* ── Mobile bottom nav ── */}
             <nav className="lg:hidden pb-safe" style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 50, background: '#FFFFFF', borderTop: '1px solid rgba(0,0,0,0.07)' }}>
                 <div style={{ height: '62px', display: 'flex', alignItems: 'center', justifyContent: 'space-around', padding: '0 4px' }}>
-                    {navItems.map((item) => {
+                    {navItems.filter((item) => !item.desktopOnly).map((item) => {
                         const active = isActiveRoute(item.match);
                         return (
                             <Link

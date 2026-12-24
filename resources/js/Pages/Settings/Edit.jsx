@@ -2,6 +2,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
+import ResetDataForm from './Partials/ResetDataForm';
 import { fmtDateTime } from '@/lib/date';
 
 const BUCKETS = [
@@ -14,6 +15,7 @@ const TABS = [
     { key: 'allocation',    label: 'Alocação' },
     { key: 'accessibility', label: 'Acessibilidade' },
     { key: 'subscription',  label: 'Subscrição' },
+    { key: 'data',          label: 'Dados' },
 ];
 
 const currency = (value) => Number(value || 0).toLocaleString('pt-BR', {
@@ -47,7 +49,7 @@ function FlashBanner({ flash }) {
     );
 }
 
-export default function Edit({ setting, subscription, subscriptionHistory = [] }) {
+export default function Edit({ setting, subscription, subscriptionHistory = [], dataCounts }) {
     const { flash } = usePage().props;
     const [activeTab, setActiveTab] = useState('allocation');
     const { reduceMotion, setReduceMotion } = useMotionPreference();
@@ -79,7 +81,7 @@ export default function Edit({ setting, subscription, subscriptionHistory = [] }
 
                 <FlashBanner flash={flash} />
 
-                <div className="mb-4 grid grid-cols-3 gap-2 rounded-xl border border-black/7 bg-white p-1">
+                <div className="mb-4 grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-xl border border-black/7 bg-white p-1">
                     {TABS.map((tab) => (
                         <button
                             key={tab.key}
@@ -204,6 +206,8 @@ export default function Edit({ setting, subscription, subscriptionHistory = [] }
                         </p>
                     </div>
                 ) : null}
+
+                {activeTab === 'data' ? <ResetDataForm counts={dataCounts} /> : null}
 
                 {activeTab === 'subscription' ? (
                     <div className="space-y-4">

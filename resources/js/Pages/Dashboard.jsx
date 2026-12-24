@@ -6,6 +6,7 @@ import ActionList from '@/Components/Dashboard/ActionList';
 import CategoryBreakdown from '@/Components/Dashboard/CategoryBreakdown';
 import MonthTrend from '@/Components/Dashboard/MonthTrend';
 import MonthVerdict from '@/Components/Dashboard/MonthVerdict';
+import { CategoryOptions, SOURCE_LABELS, categoryLabel, frequencyForSource } from '@/lib/catalog';
 import { fmtShort } from '@/lib/money';
 import { Head, Link, useForm, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
@@ -16,16 +17,6 @@ import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
 const fmt  = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + ' MT';
 const fmtN = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
 
-const CATEGORIES = [
-    'Alimentacao','Moradia','Aluguel','Agua','Energia','Internet',
-    'Transporte','Combustivel','Saude','Farmacia','Educacao',
-    'Dizimo','Ofertas','Lazer','Vestuario','Assinaturas',
-    'Restaurantes','Telefone','Seguros','Manutencao',
-    'Empregada','Mercado','Beleza','Presentes','Viagem',
-    'Impostos','Taxas Bancarias','Outros',
-];
-
-const SOURCE_LABELS = { salario: 'Salário', freelance: 'Freelance', renda_passiva: 'Renda Passiva', outro: 'Outro' };
 const FREQ_LABELS   = { semanal: 'Semanal', quinzenal: 'Quinzenal', mensal: 'Mensal', bimestral: 'Bimestral', trimestral: 'Trimestral', semestral: 'Semestral', anual: 'Anual', unico: 'Único' };
 
 const inputCls = 'w-full px-3 py-2 rounded-lg bg-gray-50 border border-black/10 text-gray-900 text-[13px] outline-none focus:border-[#00B679]/50 focus:ring-2 focus:ring-[#00B679]/10 focus:bg-white transition-colors';
@@ -77,7 +68,7 @@ function QuickExpenseModal({ show, onClose }) {
                         <div>
                             <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Categoria</label>
                             <select value={data.category} onChange={e => setData('category', e.target.value)} className={inputCls}>
-                                {CATEGORIES.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                                <CategoryOptions />
                             </select>
                         </div>
                         <div>
@@ -149,7 +140,7 @@ function QuickIncomeModal({ show, onClose }) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Fonte</label>
-                            <select value={data.source} onChange={e => setData('source', e.target.value)} className={inputCls}>
+                            <select value={data.source} onChange={e => setData(d => ({ ...d, source: e.target.value, frequency: frequencyForSource(e.target.value, d.frequency) }))} className={inputCls}>
                                 {Object.entries(SOURCE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                             </select>
                             {errors.source && <p className="text-[11px] text-red-500 mt-1">{errors.source}</p>}
@@ -485,7 +476,7 @@ function ExpenseItem({ expense, isLast }) {
                     <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full" style={{ background: isNeeds ? '#2563EB10' : '#D9770610', color: isNeeds ? '#1D4ED8' : '#B45309' }}>
                         {isNeeds ? 'Necessidades' : 'Desejos'}
                     </span>
-                    <span className="text-[11px] text-gray-500">{expense.category}</span>
+                    <span className="text-[11px] text-gray-500">{categoryLabel(expense.category)}</span>
                 </div>
             </div>
             <span className="font-mono text-[13.5px] font-semibold text-red-600 flex-shrink-0">- {fmtN(expense.amount)}</span>

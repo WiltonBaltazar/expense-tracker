@@ -1,0 +1,317 @@
+{
+    "expense_groups": [
+        {
+            "key": "casa",
+            "label": "Casa",
+            "categories": [
+                {
+                    "value": "Aluguel",
+                    "label": "Aluguel"
+                },
+                {
+                    "value": "Moradia",
+                    "label": "Moradia"
+                },
+                {
+                    "value": "Condominio",
+                    "label": "Condomínio"
+                },
+                {
+                    "value": "Agua",
+                    "label": "Água"
+                },
+                {
+                    "value": "Energia",
+                    "label": "Energia"
+                },
+                {
+                    "value": "Gas",
+                    "label": "Gás"
+                },
+                {
+                    "value": "Internet",
+                    "label": "Internet"
+                },
+                {
+                    "value": "Telefone",
+                    "label": "Telefone"
+                },
+                {
+                    "value": "TV Cabo",
+                    "label": "TV por cabo"
+                },
+                {
+                    "value": "Alimentacao",
+                    "label": "Alimentação"
+                },
+                {
+                    "value": "Mercado",
+                    "label": "Mercado"
+                },
+                {
+                    "value": "Lavandaria",
+                    "label": "Lavandaria"
+                },
+                {
+                    "value": "Empregada",
+                    "label": "Empregada"
+                },
+                {
+                    "value": "Manutencao",
+                    "label": "Manutenção"
+                }
+            ]
+        },
+        {
+            "key": "carro",
+            "label": "Carro e transporte",
+            "categories": [
+                {
+                    "value": "Transporte",
+                    "label": "Transporte"
+                },
+                {
+                    "value": "Combustivel",
+                    "label": "Combustível"
+                },
+                {
+                    "value": "Prestacao do Carro",
+                    "label": "Prestação do carro"
+                },
+                {
+                    "value": "Seguro do Carro",
+                    "label": "Seguro do carro"
+                },
+                {
+                    "value": "Portagens",
+                    "label": "Portagens"
+                },
+                {
+                    "value": "Manutencao do Carro",
+                    "label": "Manutenção do carro"
+                }
+            ]
+        },
+        {
+            "key": "educacao",
+            "label": "Educação",
+            "categories": [
+                {
+                    "value": "Educacao",
+                    "label": "Educação"
+                },
+                {
+                    "value": "Propinas",
+                    "label": "Propinas"
+                },
+                {
+                    "value": "Infantario",
+                    "label": "Infantário"
+                },
+                {
+                    "value": "Material Escolar",
+                    "label": "Material escolar"
+                },
+                {
+                    "value": "Livros",
+                    "label": "Livros"
+                },
+                {
+                    "value": "Formacao",
+                    "label": "Formação"
+                },
+                {
+                    "value": "Extracurricular",
+                    "label": "Atividades extracurriculares"
+                }
+            ]
+        },
+        {
+            "key": "saude",
+            "label": "Saúde",
+            "categories": [
+                {
+                    "value": "Saude",
+                    "label": "Saúde"
+                },
+                {
+                    "value": "Farmacia",
+                    "label": "Farmácia"
+                },
+                {
+                    "value": "Consultas",
+                    "label": "Consultas e exames"
+                },
+                {
+                    "value": "Tratamentos",
+                    "label": "Tratamentos"
+                },
+                {
+                    "value": "Seguro de Saude",
+                    "label": "Seguro de saúde"
+                }
+            ]
+        },
+        {
+            "key": "lazer",
+            "label": "Lazer",
+            "categories": [
+                {
+                    "value": "Lazer",
+                    "label": "Lazer"
+                },
+                {
+                    "value": "Restaurantes",
+                    "label": "Restaurantes"
+                },
+                {
+                    "value": "Bebidas",
+                    "label": "Bebidas com amigos"
+                },
+                {
+                    "value": "Espetaculos",
+                    "label": "Espetáculos e museus"
+                },
+                {
+                    "value": "Viagem",
+                    "label": "Viagem"
+                },
+                {
+                    "value": "Assinaturas",
+                    "label": "Assinaturas"
+                }
+            ]
+        },
+        {
+            "key": "diversas",
+            "label": "Diversas",
+            "categories": [
+                {
+                    "value": "Vestuario",
+                    "label": "Vestuário"
+                },
+                {
+                    "value": "Beleza",
+                    "label": "Beleza"
+                },
+                {
+                    "value": "Presentes",
+                    "label": "Presentes"
+                },
+                {
+                    "value": "Dizimo",
+                    "label": "Dízimo"
+                },
+                {
+                    "value": "Ofertas",
+                    "label": "Ofertas"
+                },
+                {
+                    "value": "Doacao",
+                    "label": "Doação"
+                },
+                {
+                    "value": "Emprestimos",
+                    "label": "Empréstimos"
+                },
+                {
+                    "value": "Cartao de Credito",
+                    "label": "Cartão de crédito (juros e taxas)"
+                },
+                {
+                    "value": "Seguros",
+                    "label": "Seguros"
+                },
+                {
+                    "value": "Seguro de Vida",
+                    "label": "Seguro de vida"
+                },
+                {
+                    "value": "Taxas Bancarias",
+                    "label": "Taxas bancárias"
+                },
+                {
+                    "value": "Tabaco",
+                    "label": "Tabaco"
+                },
+                {
+                    "value": "Outros",
+                    "label": "Outros"
+                }
+            ]
+        },
+        {
+            "key": "impostos",
+            "label": "Impostos",
+            "categories": [
+                {
+                    "value": "Impostos",
+                    "label": "Impostos"
+                },
+                {
+                    "value": "Imposto Predial",
+                    "label": "Imposto predial"
+                },
+                {
+                    "value": "Imposto Autarquico",
+                    "label": "Imposto autárquico"
+                },
+                {
+                    "value": "Imposto Pessoal",
+                    "label": "Imposto pessoal"
+                },
+                {
+                    "value": "Imposto Automovel",
+                    "label": "Imposto automóvel"
+                }
+            ]
+        }
+    ],
+    "income_sources": [
+        {
+            "value": "salario",
+            "label": "Salário",
+            "one_off": false
+        },
+        {
+            "value": "bonus",
+            "label": "Bónus e prémios",
+            "one_off": true
+        },
+        {
+            "value": "subsidio",
+            "label": "Subsídios",
+            "one_off": false
+        },
+        {
+            "value": "bolsa",
+            "label": "Bolsas e incentivos",
+            "one_off": false
+        },
+        {
+            "value": "freelance",
+            "label": "Freelance",
+            "one_off": false
+        },
+        {
+            "value": "consultoria",
+            "label": "Consultoria",
+            "one_off": false
+        },
+        {
+            "value": "biscate",
+            "label": "Biscates",
+            "one_off": true
+        },
+        {
+            "value": "renda_passiva",
+            "label": "Renda Passiva",
+            "one_off": false
+        },
+        {
+            "value": "outro",
+            "label": "Outro",
+            "one_off": false
+        }
+    ]
+}

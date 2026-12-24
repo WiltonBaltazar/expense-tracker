@@ -19,7 +19,10 @@ export default function MonthTrend({ insights, month }) {
 
     return (
         <section aria-labelledby="trend-title" className="bg-white rounded-xl border border-black/7 shadow-sm p-5 sm:p-6 flex flex-col">
-            <h3 id="trend-title" className="text-[16px] font-bold text-gray-900">Ganhou e gastou</h3>
+            <div className="flex items-start justify-between gap-4">
+                <h3 id="trend-title" className="text-[16px] font-bold text-gray-900">Ganhou e gastou</h3>
+                <Link href={route('annual.index', { ano: month.slice(0, 4) })} className="text-[13px] font-semibold text-brand-800 hover:underline py-1 flex-shrink-0">Ver o ano</Link>
+            </div>
             <p className="text-[13.5px] text-gray-600 mt-0.5">{summary}</p>
 
             {hasHistory && <><div className="flex flex-wrap gap-x-4 gap-y-1 mt-4 text-[12.5px] text-gray-600">

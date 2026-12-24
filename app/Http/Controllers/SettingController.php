@@ -88,6 +88,13 @@ class SettingController extends Controller
                 'features' => $features,
             ],
             'subscriptionHistory' => $subscriptionHistory,
+            'dataCounts' => [
+                'incomes' => $user->incomes()->count(),
+                'expenses' => $user->expenses()->count(),
+                'goals' => $user->goals()->count(),
+                'savings' => $user->savingsTransfers()->count() + $user->goalTransfers()->count(),
+                'limits' => $user->budgetLimits()->count(),
+            ],
         ]);
     }
 
