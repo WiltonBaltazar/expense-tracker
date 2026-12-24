@@ -3,7 +3,7 @@ import Modal from '@/Components/Modal';
 import MonthSelector from '@/Components/MonthSelector';
 import { Head, useForm, router } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { getStaggerMotionProps, staggerItem } from '@/lib/motion';
 import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
@@ -173,6 +173,9 @@ function ExpenseForm({ onClose, expense = null, currentMonth }) {
 }
 
 // ── Transaction row ───────────────────────────────────────────────────────────
+// Matches Expense::amountInMonth() on the server
+const PER_MONTH = { semanal: 4, quinzenal: 2 };
+
 function ExpenseRow({ expense, onEdit, onDelete }) {
     const [hovered, setHovered] = useState(false);
     const { reduceMotion } = useMotionPreference();
@@ -229,6 +232,9 @@ function ExpenseRow({ expense, onEdit, onDelete }) {
             {/* Amount */}
             <span className="font-mono text-[13.5px] font-semibold text-red-500 flex-shrink-0 min-w-[76px] sm:min-w-[90px] text-right">
                 - {fmtN(expense.amount)}
+                {expense.is_recurring && PER_MONTH[expense.frequency] && (
+                    <span className="block font-sans text-[11px] font-normal text-gray-500">{fmtN(expense.amount * PER_MONTH[expense.frequency])} por mês</span>
+                )}
             </span>
 
             {/* Actions: icon buttons on hover (desktop) */}
@@ -521,7 +527,7 @@ function BudgetLimitsCard({ budgetLimits, categoryTotals }) {
 
 // ── Spending Insights card ────────────────────────────────────────────────────
 function InsightsCard({ insights, monthTotal }) {
-    const { topCategories, momChanges, lastMonthTotal } = insights;
+    const { topCategories, momChanges, lastMonthTotal, comparisonLabel } = insights;
     const [expanded, setExpanded] = useState(true);
 
     if (topCategories.length === 0 && momChanges.length === 0) return null;
@@ -546,7 +552,7 @@ function InsightsCard({ insights, monthTotal }) {
                         <p className="text-[13.5px] font-bold text-gray-900 leading-tight">Insights de Gastos</p>
                         {momVsLast !== null && (
                             <p className="text-[11px] text-gray-400">
-                                {momVsLast > 0 ? `+${momVsLast}%` : `${momVsLast}%`} em relação ao mês passado
+                                {momVsLast > 0 ? `+${momVsLast}%` : `${momVsLast}%`} em relação a {comparisonLabel}
                             </p>
                         )}
                     </div>
@@ -601,7 +607,7 @@ function InsightsCard({ insights, monthTotal }) {
                             {/* Month-over-month changes */}
                             {momChanges.length > 0 && (
                                 <div>
-                                    <p className="text-[10.5px] font-bold text-gray-400 uppercase tracking-wider mb-3">Variação vs mês passado</p>
+                                    <p className="text-[10.5px] font-bold text-gray-400 uppercase tracking-wider mb-3">Variação vs {comparisonLabel}</p>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         {momChanges.map(c => {
                                             const up = c.change_pct > 0;
@@ -641,8 +647,14 @@ export default function Index({ expenses, recurringExpenses, monthTotal, byBucke
 
     // Filter state
     const [search, setSearch] = useState('');
-    const [filterCategory, setFilterCategory] = useState('');
-    const [filterBucket, setFilterBucket] = useState('');
+    // The dashboard links here already filtered (?categoria= / ?bucket=)
+    const [linked] = useState(() => new URLSearchParams(window.location.search));
+    const [filterCategory, setFilterCategory] = useState(linked.get('categoria') ?? '');
+    const [filterBucket, setFilterBucket] = useState(linked.get('bucket') ?? '');
+    const listRef = useRef(null);
+    useEffect(() => {
+        if (linked.has('categoria') || linked.has('bucket')) listRef.current?.scrollIntoView({ block: 'start' });
+    }, [linked]);
     const [filterPayment, setFilterPayment] = useState('');
 
     function handleDelete(id) {
@@ -771,7 +783,7 @@ export default function Index({ expenses, recurringExpenses, monthTotal, byBucke
 
                 {/* Search & filter bar — only when there are transactions */}
                 {allItems.length > 0 && (
-                    <motion.div variants={staggerItem}>
+                    <motion.div variants={staggerItem} ref={listRef} className="scroll-mt-20">
                         <FilterBar
                             search={search} onSearch={setSearch}
                             category={filterCategory} onCategory={setFilterCategory}
