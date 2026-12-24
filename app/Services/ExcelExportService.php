@@ -47,7 +47,7 @@ class ExcelExportService
     /** @param  list<int>  $years */
     private function build(User $user, array $years, ?int $onlyYear): Spreadsheet
     {
-        $user->loadMissing(['incomes', 'expenses', 'goals', 'budgetLimits', 'savingsTransfers', 'goalTransfers.goal', 'setting']);
+        $user->loadMissing(['incomes', 'expenses', 'goals', 'budgetLimits', 'savingsTransfers', 'goalTransfers.goal', 'incomePlans', 'setting']);
 
         $book = new Spreadsheet;
         $book->removeSheetByIndex(0);
@@ -218,6 +218,14 @@ class ExcelExportService
 
         $this->table($book, 'Limites', ['Categoria' => 'text', 'Limite mensal' => 'money'],
             $user->budgetLimits->map(fn ($l) => [FinanceCatalog::categoryLabel($l->category), $l->monthly_limit]));
+
+        $this->table($book, 'Planos', [
+            'Plano' => 'text', 'Valor' => 'money', 'Primeiro mês' => 'date', 'Meses' => 'text', 'Por mês' => 'money',
+            'Necessidades' => 'text', 'Desejos' => 'text', 'Poupança' => 'text', 'Outra renda por mês' => 'money',
+        ], $user->incomePlans->filter(fn ($p) => $in($p->start_month))->map(fn ($p) => [
+            $p->name, $p->amount, $p->start_month, $p->months, $p->amount / $p->months,
+            (100 - $p->wants_pct - $p->savings_pct).'%', "{$p->wants_pct}%", "{$p->savings_pct}%", $p->other_income,
+        ]));
     }
 
     /** @param  array<string, 'text'|'money'|'date'>  $columns */

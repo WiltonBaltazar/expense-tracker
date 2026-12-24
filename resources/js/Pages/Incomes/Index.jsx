@@ -1,7 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Modal from '@/Components/Modal';
 import MonthSelector from '@/Components/MonthSelector';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { SOURCE_LABELS, frequencyForSource } from '@/lib/catalog';
@@ -173,7 +173,10 @@ function IncomeRow({ income, onEdit, onDelete }) {
             </span>
 
             {/* Actions */}
-            <div className={`hidden sm:flex gap-1 flex-shrink-0 transition-opacity ${hovered ? 'opacity-100' : 'opacity-0'}`}>
+            <div className={`hidden sm:flex gap-1 flex-shrink-0 transition-opacity focus-within:opacity-100 ${hovered ? 'opacity-100' : 'opacity-0'}`}>
+                <Link href={route('incomes.planner', { renda: income.id })} title="Distribuir por meses" aria-label="Distribuir por meses" className="p-1.5 rounded text-gray-300 hover:text-[#00B679] transition-colors">
+                    <svg aria-hidden="true" width="14" height="14" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25A2.25 2.25 0 0118.75 21H5.25A2.25 2.25 0 013 18.75zM3 10.5h18" /></svg>
+                </Link>
                 <button onClick={() => onEdit(income)} className="p-1.5 rounded text-gray-300 hover:text-[#00B679] transition-colors">
                     <svg width="14" height="14" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
                 </button>
@@ -298,9 +301,14 @@ export default function Index({ incomes, monthTotal, currentMonth }) {
                             <p className="font-mono text-2xl font-bold text-gray-900 mt-0.5">+ {fmtN(monthTotal)}</p>
                         </div>
                     </div>
-                    <span className="text-[12.5px] font-semibold text-[#00B679] bg-[#00B679]/8 px-3 py-1 rounded-full">
-                        {incomes.length} entrada{incomes.length !== 1 ? 's' : ''}
-                    </span>
+                    <div className="flex items-center gap-3 flex-wrap">
+                        <span className="text-[12.5px] font-semibold text-[#00B679] bg-[#00B679]/8 px-3 py-1 rounded-full">
+                            {incomes.length} entrada{incomes.length !== 1 ? 's' : ''}
+                        </span>
+                        <Link href={route('incomes.planner')} className="inline-flex items-center min-h-[40px] px-3.5 rounded-lg text-[13px] font-semibold text-brand-800 bg-brand-50 hover:bg-brand-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+                            Distribuir por meses
+                        </Link>
+                    </div>
                 </motion.div>
 
                 {/* Form modal */}
@@ -329,7 +337,7 @@ export default function Index({ incomes, monthTotal, currentMonth }) {
                             <div className="flex-1 text-[10.5px] font-bold text-gray-400 uppercase tracking-wider">Descrição / Fonte</div>
                             <div className="text-[10.5px] font-bold text-gray-400 uppercase tracking-wider min-w-[84px] text-right">Data</div>
                             <div className="text-[10.5px] font-bold text-gray-400 uppercase tracking-wider min-w-[90px] text-right">Valor</div>
-                            <div className="w-14 flex-shrink-0" />
+                            <div className="w-[86px] flex-shrink-0" />
                         </div>
                         {visibleIncomes.map(income => (
                             <IncomeRow key={income.id} income={income} onEdit={handleEdit} onDelete={handleDelete} />

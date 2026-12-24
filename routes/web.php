@@ -8,6 +8,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\GoalTransferController;
 use App\Http\Controllers\IncomeController;
+use App\Http\Controllers\IncomePlanController;
 use App\Http\Controllers\Admin\AdminCustomerController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminDashboardController;
@@ -67,6 +68,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/rendas', [IncomeController::class, 'store'])->name('incomes.store');
         Route::put('/rendas/{income}', [IncomeController::class, 'update'])->name('incomes.update');
         Route::delete('/rendas/{income}', [IncomeController::class, 'destroy'])->name('incomes.destroy');
+
+        // Spread one income over several months
+        Route::get('/rendas/distribuir', [IncomePlanController::class, 'index'])->name('incomes.planner');
+        Route::post('/rendas/planos', [IncomePlanController::class, 'store'])->name('incomes.plans.store');
+        Route::put('/rendas/planos/{incomePlan}', [IncomePlanController::class, 'update'])->name('incomes.plans.update');
+        Route::delete('/rendas/planos/{incomePlan}', [IncomePlanController::class, 'destroy'])->name('incomes.plans.destroy');
     });
 
     // Expenses

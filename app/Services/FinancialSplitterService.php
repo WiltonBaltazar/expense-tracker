@@ -6,6 +6,7 @@ use App\Models\Expense;
 use App\Models\User;
 use App\Models\UserSetting;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 class FinancialSplitterService
 {
@@ -120,13 +121,19 @@ class FinancialSplitterService
      */
     public function getTotalMonthlyIncome(User $user, ?Carbon $month = null): float
     {
+        return (float) $this->getMonthlyIncomeBySource($user, $month)->sum();
+    }
+
+    /** @return Collection<string, float> the same estimate, keyed by "source|frequency" */
+    public function getMonthlyIncomeBySource(User $user, ?Carbon $month = null): Collection
+    {
         $month = $month ?? Carbon::now();
         $monthKey = $month->format('Y-m');
 
-        return (float) $user->incomes
+        return $user->incomes->toBase()
             ->filter(fn ($income) => $income->received_at->format('Y-m') <= $monthKey)
             ->groupBy(fn ($income) => $income->source.'|'.$income->frequency)
-            ->sum(function ($entries) use ($monthKey) {
+            ->map(function ($entries) use ($monthKey): float {
                 $frequency = $entries->first()->frequency;
 
                 if ($frequency === 'unico') {

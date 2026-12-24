@@ -71,6 +71,7 @@ class AnnualSummaryTest extends TestCase
         foreach ([$this->user, $other] as $user) {
             $user->incomes()->create(['source' => 'salario', 'amount' => 1, 'frequency' => 'mensal', 'received_at' => '2026-05-01']);
             $this->expense($user, 1, 'Agua', '2026-05-01');
+            $user->incomePlans()->create(['name' => 'Plano', 'amount' => 10, 'months' => 2, 'start_month' => '2026-05-01', 'wants_pct' => 30, 'savings_pct' => 20]);
             $user->budgetLimits()->create(['category' => 'Agua', 'monthly_limit' => 5]);
             $user->setting()->create(['needs_pct' => 60, 'wants_pct' => 20, 'savings_pct' => 20]);
             $transfer = $user->savingsTransfers()->create(['amount' => 5, 'transferred_at' => '2026-05-01']);
@@ -84,7 +85,7 @@ class AnnualSummaryTest extends TestCase
 
         $this->delete('/ajustes/dados', ['password' => 'password'])->assertRedirect('/ajustes')->assertSessionHas('success');
 
-        foreach (['incomes', 'expenses', 'budgetLimits', 'savingsTransfers', 'goals', 'goalTransfers', 'goalSavingsAllocations'] as $relation) {
+        foreach (['incomes', 'incomePlans', 'expenses', 'budgetLimits', 'savingsTransfers', 'goals', 'goalTransfers', 'goalSavingsAllocations'] as $relation) {
             $this->assertSame(0, $this->user->{$relation}()->count(), $relation);
             $this->assertSame(1, $other->{$relation}()->count(), "other {$relation}");
         }

@@ -8,6 +8,7 @@ const RECORDS = [
     ['goals', 'meta', 'metas'],
     ['savings', 'movimento de poupança', 'movimentos de poupança'],
     ['limits', 'limite por categoria', 'limites por categoria'],
+    ['plans', 'plano de renda', 'planos de renda'],
 ];
 
 export default function ResetDataForm({ counts }) {
@@ -49,7 +50,7 @@ export default function ResetDataForm({ counts }) {
         <div className="bg-white rounded-xl border border-black/7 shadow-sm p-6 sm:p-7">
             <h3 className="text-[15px] font-bold text-gray-900 mb-1">Apagar todos os dados</h3>
             <p className="text-[13.5px] text-gray-600 leading-relaxed">
-                Apaga rendas, despesas, metas, poupança e limites para recomeçar do zero. A sua conta, a subscrição e a regra de alocação continuam iguais.
+                Apaga rendas, despesas, metas, poupança, limites e planos para recomeçar do zero. A sua conta, a subscrição e a regra de alocação continuam iguais.
             </p>
             {items.length === 0 ? (
                 <p className="text-[13.5px] font-medium text-gray-900 mt-4">Não há registros para apagar.</p>
