@@ -94,6 +94,7 @@ class SettingController extends Controller
                 'goals' => $user->goals()->count(),
                 'savings' => $user->savingsTransfers()->count() + $user->goalTransfers()->count(),
                 'limits' => $user->budgetLimits()->count(),
+                'plans' => $user->incomePlans()->count(),
             ],
         ]);
     }

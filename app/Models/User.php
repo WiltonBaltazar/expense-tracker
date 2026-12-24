@@ -67,6 +67,11 @@ class User extends Authenticatable
         return $this->hasMany(Income::class);
     }
 
+    public function incomePlans(): HasMany
+    {
+        return $this->hasMany(IncomePlan::class);
+    }
+
     public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);
