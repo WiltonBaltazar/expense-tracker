@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T07:20:57+00:00",
+  "title": "Design System: FinTrack",
+  "extensions": {
+    "colorMeta": {
+      "deep-green": {
+        "role": "primary",
+        "displayName": "Deep Green",
+        "canonical": "#006B47",
+        "tonalRamp": [
+          "#003324",
+          "#004F34",
+          "#006B47",
+          "#009D69",
+          "#3DCE93",
+          "#6DE2AF",
+          "#A2EFCC",
+          "#D0F7E5"
+        ]
+      },
+      "forest": {
+        "role": "primary",
+        "displayName": "Forest",
+        "canonical": "#004F34",
+        "tonalRamp": [
+          "#003324",
+          "#004F34",
+          "#006B47",
+          "#009D69",
+          "#3DCE93",
+          "#6DE2AF",
+          "#A2EFCC",
+          "#D0F7E5"
+        ]
+      },
+      "night-green": {
+        "role": "primary",
+        "displayName": "Night Green",
+        "canonical": "#003324",
+        "tonalRamp": [
+          "#003324",
+          "#004F34",
+          "#006B47",
+          "#009D69",
+          "#3DCE93",
+          "#6DE2AF",
+          "#A2EFCC",
+          "#D0F7E5"
+        ]
+      },
+      "focus-green": {
+        "role": "primary",
+        "displayName": "Focus Green",
+        "canonical": "#008A5C",
+        "tonalRamp": [
+          "#003324",
+          "#004F34",
+          "#006B47",
+          "#009D69",
+          "#3DCE93",
+          "#6DE2AF",
+          "#A2EFCC",
+          "#D0F7E5"
+        ]
+      },
+      "chart-green": {
+        "role": "primary",
+        "displayName": "Chart Green",
+        "canonical": "#009D69",
+        "tonalRamp": [
+          "#003324",
+          "#004F34",
+          "#006B47",
+          "#009D69",
+          "#3DCE93",
+          "#6DE2AF",
+          "#A2EFCC",
+          "#D0F7E5"
+        ]
+      },
+      "signal-green": {
+        "role": "primary",
+        "displayName": "Signal Green",
+        "canonical": "#00B679",
+        "tonalRamp": [
+          "#003324",
+          "#004F34",
+          "#006B47",
+          "#009D69",
+          "#3DCE93",
+          "#6DE2AF",
+          "#A2EFCC",
+          "#D0F7E5"
+        ]
+      },
+      "mint": {
+        "role": "secondary",
+        "displayName": "Mint",
+        "canonical": "#6DE2AF",
+        "tonalRamp": [
+          "#003324",
+          "#004F34",
+          "#006B47",
+          "#009D69",
+          "#3DCE93",
+          "#6DE2AF",
+          "#A2EFCC",
+          "#D0F7E5"
+        ]
+      },
+      "pale-mint": {
+        "role": "secondary",
+        "displayName": "Pale Mint",
+        "canonical": "#D0F7E5",
+        "tonalRamp": [
+          "#003324",
+          "#004F34",
+          "#006B47",
+          "#009D69",
+          "#3DCE93",
+          "#6DE2AF",
+          "#A2EFCC",
+          "#D0F7E5"
+        ]
+      },
+      "mist": {
+        "role": "secondary",
+        "displayName": "Mist",
+        "canonical": "#EDFBF4",
+        "tonalRamp": [
+          "#003324",
+          "#004F34",
+          "#006B47",
+          "#009D69",
+          "#3DCE93",
+          "#6DE2AF",
+          "#A2EFCC",
+          "#D0F7E5"
+        ]
+      },
+      "bucket-blue": {
+        "role": "tertiary",
+        "displayName": "Bucket Blue",
+        "canonical": "#2563EB",
+        "tonalRamp": [
+          "#172554",
+          "#1E3A8A",
+          "#1D4ED8",
+          "#2563EB",
+          "#60A5FA",
+          "#93C5FD",
+          "#BFDBFE",
+          "#DBEAFE"
+        ]
+      },
+      "bucket-amber": {
+        "role": "tertiary",
+        "displayName": "Bucket Amber",
+        "canonical": "#D97706",
+        "tonalRamp": [
+          "#451A03",
+          "#78350F",
+          "#B45309",
+          "#D97706",
+          "#FBBF24",
+          "#FCD34D",
+          "#FDE68A",
+          "#FEF3C7"
+        ]
+      },
+      "alert-red": {
+        "role": "tertiary",
+        "displayName": "Alert Red",
+        "canonical": "#DC2626",
+        "tonalRamp": [
+          "#450A0A",
+          "#7F1D1D",
+          "#B91C1C",
+          "#DC2626",
+          "#F87171",
+          "#FCA5A5",
+          "#FECACA",
+          "#FEE2E2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#111827",
+        "tonalRamp": [
+          "#111827",
+          "#1F2937",
+          "#374151",
+          "#6B7280",
+          "#9CA3AF",
+          "#D1D5DB",
+          "#E5E7EB",
+          "#F3F4F6"
+        ]
+      },
+      "ink-label": {
+        "role": "neutral",
+        "displayName": "Label Ink",
+        "canonical": "#374151",
+        "tonalRamp": [
+          "#111827",
+          "#1F2937",
+          "#374151",
+          "#6B7280",
+          "#9CA3AF",
+          "#D1D5DB",
+          "#E5E7EB",
+          "#F3F4F6"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#4B5563",
+        "tonalRamp": [
+          "#111827",
+          "#1F2937",
+          "#374151",
+          "#6B7280",
+          "#9CA3AF",
+          "#D1D5DB",
+          "#E5E7EB",
+          "#F3F4F6"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "canonical": "#6B7280",
+        "tonalRamp": [
+          "#111827",
+          "#1F2937",
+          "#374151",
+          "#6B7280",
+          "#9CA3AF",
+          "#D1D5DB",
+          "#E5E7EB",
+          "#F3F4F6"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#D1D5DB",
+        "tonalRamp": [
+          "#111827",
+          "#1F2937",
+          "#374151",
+          "#6B7280",
+          "#9CA3AF",
+          "#D1D5DB",
+          "#E5E7EB",
+          "#F3F4F6"
+        ]
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "Track",
+        "canonical": "#F3F4F6",
+        "tonalRamp": [
+          "#111827",
+          "#1F2937",
+          "#374151",
+          "#6B7280",
+          "#9CA3AF",
+          "#D1D5DB",
+          "#E5E7EB",
+          "#F3F4F6"
+        ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field",
+        "canonical": "#F9FAFB",
+        "tonalRamp": [
+          "#111827",
+          "#1F2937",
+          "#374151",
+          "#6B7280",
+          "#9CA3AF",
+          "#D1D5DB",
+          "#E5E7EB",
+          "#F3F4F6"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "canonical": "#F5F5F5",
+        "tonalRamp": [
+          "#111827",
+          "#1F2937",
+          "#374151",
+          "#6B7280",
+          "#9CA3AF",
+          "#D1D5DB",
+          "#E5E7EB",
+          "#F3F4F6"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#111827",
+          "#1F2937",
+          "#374151",
+          "#6B7280",
+          "#9CA3AF",
+          "#D1D5DB",
+          "#E5E7EB",
+          "#F3F4F6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Landing section headings."
+      },
+      "verdict": {
+        "displayName": "Verdict",
+        "purpose": "The sentence that answers the screen's question."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and dialog headings."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Landing introductions."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "App explanations."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Planner form labels."
+      },
+      "mono-amount": {
+        "displayName": "Mono Amount",
+        "purpose": "Amounts in older app screens."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Dashboard and planner cards."
+      },
+      {
+        "name": "card-class",
+        "value": "0 1px 3px rgba(0,0,0,0.04)",
+        "purpose": "Shared .card class."
+      },
+      {
+        "name": "handle",
+        "value": "0 1px 4px rgba(0,51,36,0.28)",
+        "purpose": "Split divider grips."
+      },
+      {
+        "name": "floating",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Toasts."
+      }
+    ],
+    "motion": [
+      {
+        "name": "split-settle",
+        "value": "flex-grow 1000ms cubic-bezier(0.16,1,0.3,1)",
+        "purpose": "Split fields settle once on load; off with reduced motion."
+      },
+      {
+        "name": "page-enter",
+        "value": "350ms cubic-bezier(0.22,1,0.36,1)",
+        "purpose": "App page fade and 10px rise."
+      },
+      {
+        "name": "item-enter",
+        "value": "280ms cubic-bezier(0.22,1,0.36,1)",
+        "purpose": "Staggered dashboard items, 60ms apart."
+      },
+      {
+        "name": "control",
+        "value": "150ms",
+        "purpose": "Button and field state changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action on the landing page.",
+      "html": "<button class=\"ds-btn\">Criar conta grátis</button>",
+      "css": ".ds-btn{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:#006B47;color:#FFFFFF;font-weight:600;cursor:pointer;transition:all .15s;min-height:48px;padding:0 24px;font-size:16px;}.ds-btn:hover{background:#004F34}.ds-btn:active{background:#003324}.ds-btn:focus-visible{outline:2px solid #008A5C;outline-offset:2px;}"
+    },
+    {
+      "name": "App Button",
+      "kind": "button",
+      "refersTo": "button-app",
+      "description": "Incumbent .btn-primary; white on Signal Green is 2.6:1.",
+      "html": "<button class=\"ds-app-btn\">Registrar despesa</button>",
+      "css": ".ds-app-btn{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:#00B679;color:#FFFFFF;font-weight:600;cursor:pointer;transition:all .15s;padding:10px 16px;font-size:13px;letter-spacing:.01em;}.ds-app-btn:hover{background:#009D69}.ds-app-btn:active{background:#008A5C}.ds-app-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(0,182,121,.25);}.ds-app-btn:hover{box-shadow:0 4px 14px rgba(0,182,121,.25)}.ds-app-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "description": "Incumbent .btn-secondary for lower-priority actions. The focus outline is added here: the source removes it.",
+      "html": "<button class=\"ds-sec\">Cancelar</button>",
+      "css": ".ds-sec{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:#737373;font-weight:500;cursor:pointer;transition:all .15s;padding:10px 16px;font-size:14px;border:1px solid rgba(0,0,0,.12);}.ds-sec:hover{background:rgba(0,0,0,.03)}.ds-sec:active{background:rgba(0,0,0,.03)}.ds-sec:focus-visible{outline:2px solid #008A5C;outline-offset:2px;}.ds-sec:hover{color:#1A1A1A;border-color:rgba(0,0,0,.2)}"
+    },
+    {
+      "name": "Tinted Button",
+      "kind": "button",
+      "refersTo": "button-tinted",
+      "description": "Suggested action inside a panel.",
+      "html": "<button class=\"ds-tint\">Distribuir por 6 meses</button>",
+      "css": ".ds-tint{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:#EDFBF4;color:#006B47;font-weight:600;cursor:pointer;transition:all .15s;min-height:40px;padding:0 14px;font-size:13px;}.ds-tint:hover{background:#D0F7E5}.ds-tint:active{background:#D0F7E5}.ds-tint:focus-visible{outline:2px solid #008A5C;outline-offset:2px;}"
+    },
+    {
+      "name": "App Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled form field, as in the planner.",
+      "html": "<label class=\"ds-field\">Nome do plano<input type=\"text\" value=\"Projeto de janeiro\"></label>",
+      "css": ".ds-field{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;display:block;font-size:13px;font-weight:600;color:#374151}.ds-field input{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;display:block;box-sizing:border-box;width:100%;min-height:42px;margin-top:6px;padding:8px 12px;border:1px solid rgba(0,0,0,.1);border-radius:8px;background:#F9FAFB;font-size:14px;color:#111827}.ds-field input:focus{outline:none;background:#FFFFFF;border-color:#008A5C;box-shadow:0 0 0 2px rgba(0,182,121,.2)}"
+    },
+    {
+      "name": "Income Field",
+      "kind": "input",
+      "refersTo": "income-field",
+      "description": "Hero field that drives the split.",
+      "html": "<label class=\"ds-income\">Quanto recebe por mês?<span><input inputmode=\"numeric\" value=\"20.000\"><b>MT</b></span></label>",
+      "css": ".ds-income{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;display:block;font-size:15px;font-weight:500;color:#374151}.ds-income span{display:flex;align-items:baseline;margin-top:6px;padding:0 16px;border:1px solid #6B7280;border-radius:8px;background:#FFFFFF}.ds-income span:focus-within{border-color:#006B47;box-shadow:0 0 0 2px rgba(0,107,71,.25)}.ds-income input{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;flex:1;min-width:0;height:56px;padding:0;border:0;outline:none;background:transparent;font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#111827}.ds-income b{font-size:17px;font-weight:500;color:#4B5563}"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "description": "App sidebar items, active and resting. The focus outline is added here: the source sets none.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-on\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941\"/></svg>Metas</a><a href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941\"/></svg>Rendas</a></nav>",
+      "css": ".ds-nav{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;width:212px;background:#FFFFFF}.ds-nav a{display:flex;align-items:center;gap:11px;padding:9px 12px;margin-bottom:1px;border-radius:8px;font-size:14px;color:#737373;text-decoration:none;transition:all .12s}.ds-nav a.ds-on{background:rgba(0,182,121,.09);color:#00B679;font-weight:600}.ds-nav a:focus-visible{outline:2px solid #008A5C;outline-offset:2px;}"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "description": "Small tinted label.",
+      "html": "<span class=\"ds-badge\">Necessidades</span>",
+      "css": ".ds-badge{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;display:inline-flex;padding:4px 10px;border-radius:9999px;background:rgba(37,99,235,.1);color:#1D4ED8;font-size:12px;font-weight:600}"
+    },
+    {
+      "name": "Month Verdict",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Answer first, then income as a stacked bar.",
+      "html": "<section class=\"ds-verdict\"><h3>Outubro está dentro do plano</h3><p>Gastou 19.500 MT dos 28.000 MT que tinha para gastar.</p><div aria-hidden=\"true\"><i style=\"width:40.6%;background:#2563EB\"></i><i style=\"width:15.1%;background:#D97706\"></i><i style=\"width:20%;background:#00B679\"></i></div><small>Necessidades 14.200 MT · Desejos 5.300 MT · Poupado 7.000 MT</small></section>",
+      "css": ".ds-verdict{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;padding:20px;background:#FFFFFF;border:1px solid rgba(0,0,0,.07);border-radius:12px;box-shadow:0 1px 2px 0 rgb(0 0 0 / .05)}.ds-verdict h3{margin:0;font-size:20px;line-height:1.375;letter-spacing:-.025em;color:#111827}.ds-verdict p{margin:4px 0 24px;font-size:14px;line-height:1.625;color:#4B5563}.ds-verdict div{display:flex;gap:2px;height:12px;overflow:hidden;border-radius:9999px;background:#F3F4F6}.ds-verdict small{display:block;margin-top:12px;font-size:13px;color:#4B5563;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Income Split",
+      "kind": "custom",
+      "refersTo": "split-needs",
+      "description": "Signature 50/30/20 fields; static here, draggable on the page.",
+      "html": "<div class=\"ds-split\"><div><b>Necessidades</b><span>50%</span><strong>10.000</strong></div><div><b>Desejos</b><span>30%</span><strong>6.000</strong></div><div><b>Economia</b><span>20%</span><strong>4.000</strong></div></div>",
+      "css": ".ds-split{font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;display:grid;grid-template-columns:50fr 30fr 20fr;min-height:220px}.ds-split>div{min-width:0;box-sizing:border-box;padding:20px 12px;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}.ds-split>div:nth-child(1){background:#006B47;color:#FFFFFF}.ds-split>div:nth-child(2){background:#6DE2AF;color:#003324}.ds-split>div:nth-child(3){background:#D0F7E5;color:#003324}.ds-split b{font-size:15px;letter-spacing:-.02em}.ds-split span{font-weight:600}.ds-split strong{margin-top:auto;font-size:26px;line-height:1;letter-spacing:-.04em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Divided Income",
+    "overview": "FinTrack looks like a tidy household account: white surfaces, thin borders, one green, and amounts set larger and heavier than the words around them. The interface gives the answer in a sentence first, then the figures behind it. \"Outubro está dentro do plano\" comes before the bar that proves it.\n\nThe system has two registers built from the same parts. The app is compact: 13 to 16px text in white cards on a pale grey canvas, beside a fixed sidebar on desktop or above a bottom bar on phones. The landing page is open: white ground, 16 to 17px text, large headlines, and the 50/30/20 split drawn as full-bleed fields of green. It reuses the app's own verdict and category panels, so visitors see the product and not a picture of it.",
+    "keyCharacteristics": [
+      "One green family carries the brand; blue, amber and red carry data meaning in the app.",
+      "DM Sans at bold weight with tight tracking for headings and amounts.",
+      "White cards with a hairline border and a barely visible shadow.",
+      "Proportion as the main visual device: split fields, stacked bars, progress tracks.",
+      "Plain ruled rows for plans, months and actions."
+    ],
+    "rules": [
+      {
+        "name": "The Deep Green Action Rule",
+        "body": "New filled actions and green text use Deep Green (#006B47). Signal Green stays a colour for marks and bars; existing `.btn-primary` buttons still use it with white text and are a known contrast weakness.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Bucket Palettes Rule",
+        "body": "App data uses blue, amber and green for Necessidades, Desejos and Economia. The landing split uses Deep Green, Mint and Pale Mint. Choose by surface and keep a single chart within one palette.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Amount Rule",
+        "body": "Amounts that are compared, stacked or updated live use tabular figures, bold or semibold, with the MT label after the number.",
+        "section": "typography"
+      },
+      {
+        "name": "The Resting Surface Rule",
+        "body": "Content cards keep the border and faint shadow. Stronger shadows belong to things that float above the page or can be dragged.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use Deep Green (#006B47) for new filled actions, links and slider accents.",
+      "Do lead a results panel with a sentence that answers the question, then show the figures.",
+      "Do set compared amounts in DM Sans with tabular figures and the MT label.",
+      "Do pair every status colour with words or an icon.",
+      "Do reuse the app's real panels on the landing page and label their figures as an example.",
+      "Do use Night Green or Forest for text on Mint and Pale Mint.",
+      "Do respect the reduced-motion preference in every transition of layout or position."
+    ],
+    "donts": [
+      "Don't put white text on Signal Green (#00B679) in new work; it reaches only 2.6:1.",
+      "Don't mix the app bucket colours with the landing split greens inside one chart.",
+      "Don't give resting content cards more than the faint card shadow.",
+      "Don't use green, amber or red as the only sign of a good or bad month."
+    ]
+  }
+}
