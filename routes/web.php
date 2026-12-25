@@ -4,6 +4,7 @@ use App\Http\Controllers\AnnualController;
 use App\Http\Controllers\ExcelExportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataResetController;
+use App\Http\Controllers\DebtController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\GoalTransferController;
@@ -87,6 +88,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/orcamentos', [BudgetLimitController::class, 'store'])->name('budgets.store');
         Route::put('/orcamentos/{budgetLimit}', [BudgetLimitController::class, 'update'])->name('budgets.update');
         Route::delete('/orcamentos/{budgetLimit}', [BudgetLimitController::class, 'destroy'])->name('budgets.destroy');
+    });
+
+    // Debts
+    Route::middleware('feature:debts')->group(function () {
+        Route::get('/dividas', [DebtController::class, 'index'])->name('debts.index');
+        Route::post('/dividas', [DebtController::class, 'store'])->name('debts.store');
+        Route::put('/dividas/{debt}', [DebtController::class, 'update'])->name('debts.update');
+        Route::delete('/dividas/{debt}', [DebtController::class, 'destroy'])->name('debts.destroy');
+        Route::post('/dividas/{debt}/pagamentos', [DebtController::class, 'pay'])->name('debts.pay');
+        Route::delete('/dividas/{debt}/pagamentos/{payment}', [DebtController::class, 'destroyPayment'])
+            ->scopeBindings()->name('debts.payments.destroy');
     });
 
     // Goals

@@ -169,6 +169,12 @@ class ExpenseController extends Controller
             $validated['frequency'] = null;
         }
 
+        if ($expense->debt_id) {
+            $validated['is_recurring'] = false;
+            $validated['frequency'] = null;
+            DebtController::ensureFits((float) $validated['amount'], $expense->debt, $expense->income, (float) $expense->amount);
+        }
+
         $expense->update($validated);
 
         return redirect()->back()->with('success', 'Despesa atualizada com sucesso!');

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Debt;
 use App\Models\Expense;
 use App\Models\Income;
 use App\Models\IncomePlan;
@@ -20,7 +21,7 @@ class IncomePlannerService
 
     public function forUser(User $user): array
     {
-        $user->loadMissing(['incomes', 'expenses', 'incomePlans', 'setting']);
+        $user->loadMissing(['incomes', 'expenses', 'debts.payments', 'incomePlans', 'setting']);
 
         $now = Carbon::now()->startOfMonth();
         $plans = $user->incomePlans->sortByDesc('id')->values();
@@ -64,16 +65,18 @@ class IncomePlannerService
         ];
     }
 
-    /** @return array<string, float> recurring expenses due in each month */
+    /** @return array<string, float> recurring expenses and planned debt payments due in each month */
     private function bills(User $user, Carbon $from, Carbon $to): array
     {
         $recurring = $user->expenses->where('is_recurring', true);
+        $thisMonth = Carbon::now()->startOfMonth();
         $bills = [];
 
         for ($month = $from->copy(); $month->lte($to); $month->addMonth()) {
             $bills[$month->format('Y-m')] = round($recurring
                 ->filter(fn (Expense $e) => $e->appliesInMonth($month))
-                ->sum(fn (Expense $e) => $e->amountInMonth()), 2);
+                ->sum(fn (Expense $e) => $e->amountInMonth())
+                + $user->debts->sum(fn (Debt $d) => $d->plannedPayment((int) round($thisMonth->diffInMonths($month)))), 2);
         }
 
         return $bills;
@@ -84,7 +87,7 @@ class IncomePlannerService
     {
         $from = $now->copy()->subMonths(3);
         $months = $user->expenses
-            ->filter(fn (Expense $e) => ! $e->is_recurring && $e->spent_at->gte($from) && $e->spent_at->lt($now))
+            ->filter(fn (Expense $e) => ! $e->is_recurring && $e->debt_id === null && $e->spent_at->gte($from) && $e->spent_at->lt($now))
             ->groupBy(fn (Expense $e) => $e->spent_at->format('Y-m'))
             ->map(fn ($items) => $items->sum(fn (Expense $e) => (float) $e->amount));
 

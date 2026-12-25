@@ -129,7 +129,8 @@ function ExpenseForm({ onClose, expense = null, currentMonth }) {
                         <textarea value={data.notes} onChange={e => setData('notes', e.target.value)} className={inputCls + ' resize-none'} rows={2} placeholder="Observações opcionais..." />
                         {errors.notes && <p className="text-[11px] text-red-500 mt-1">{errors.notes}</p>}
                     </div>
-                    <div className="sm:col-span-2">
+                    {/* A debt payment happens once; the debt itself keeps the monthly plan */}
+                    {!expense?.debt_id && <div className="sm:col-span-2">
                         <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-black/7">
                             <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
                                 <input type="checkbox" checked={data.is_recurring} onChange={e => setData('is_recurring', e.target.checked)} className="sr-only" />
@@ -147,7 +148,7 @@ function ExpenseForm({ onClose, expense = null, currentMonth }) {
                                 </select>
                             )}
                         </div>
-                    </div>
+                    </div>}
                 </div>
                 <div className="mt-4 flex justify-end gap-2">
                     <button type="button" onClick={onClose} className="btn-secondary text-[13px] inline-flex items-center gap-1.5">

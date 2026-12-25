@@ -9,6 +9,7 @@ const NAV_ITEMS = [
     { name: 'anual',    label: 'Visão anual', href: 'annual.index', match: 'annual.*', feature: 'dashboard', desktopOnly: true },
     { name: 'rendas',   label: 'Rendas',    href: 'incomes.index', match: 'incomes.*', feature: 'incomes'   },
     { name: 'despesas', label: 'Despesas',  href: 'expenses.index',match: 'expenses.*', feature: 'expenses'  },
+    { name: 'dividas',  label: 'Dívidas',   href: 'debts.index',   match: 'debts.*', feature: 'debts'     },
     { name: 'metas',    label: 'Metas',     href: 'goals.index',   match: 'goals.*', feature: 'goals'     },
     { name: 'admin',    label: 'Admin',     href: 'admin.dashboard', match: 'admin.*'   },
     { name: 'ajustes',  label: 'Ajustes',   href: 'settings.edit', match: 'settings.*'  },
@@ -33,6 +34,11 @@ const NAV_ICONS = {
     despesas: (
         <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+        </svg>
+    ),
+    dividas: (
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 3.75h12A1.5 1.5 0 0119.5 5.25v15l-3-1.75-2.25 1.75L12 18.5l-2.25 1.75L7.5 18.5l-3 1.75v-15A1.5 1.5 0 016 3.75zM8.25 11.25h7.5M8.25 7.75h7.5" />
         </svg>
     ),
     metas: (

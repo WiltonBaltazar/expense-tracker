@@ -47,7 +47,7 @@ class ExcelExportService
     /** @param  list<int>  $years */
     private function build(User $user, array $years, ?int $onlyYear): Spreadsheet
     {
-        $user->loadMissing(['incomes', 'expenses', 'goals', 'budgetLimits', 'savingsTransfers', 'goalTransfers.goal', 'incomePlans', 'setting']);
+        $user->loadMissing(['incomes', 'expenses', 'goals', 'budgetLimits', 'savingsTransfers', 'goalTransfers.goal', 'debts.payments', 'incomePlans', 'setting']);
 
         $book = new Spreadsheet;
         $book->removeSheetByIndex(0);
@@ -215,6 +215,10 @@ class ExcelExportService
         $this->table($book, 'Metas', [
             'Meta' => 'text', 'Valor alvo' => 'money', 'Valor atual' => 'money', 'Prazo' => 'date', 'Concluída' => 'text',
         ], $user->goals->map(fn ($g) => [$g->name, $g->target_amount, $g->current_amount, $g->deadline, $g->completed ? 'Sim' : 'Não']));
+
+        $this->table($book, 'Dívidas', [
+            'Dívida' => 'text', 'Total' => 'money', 'Pago' => 'money', 'Falta' => 'money', 'Por mês' => 'money',
+        ], $user->debts->map(fn ($d) => [$d->name, $d->total_amount, $d->paidAmount(), $d->remainingAmount(), $d->monthly_payment]));
 
         $this->table($book, 'Limites', ['Categoria' => 'text', 'Limite mensal' => 'money'],
             $user->budgetLimits->map(fn ($l) => [FinanceCatalog::categoryLabel($l->category), $l->monthly_limit]));

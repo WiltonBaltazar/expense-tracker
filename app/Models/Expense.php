@@ -34,6 +34,18 @@ class Expense extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** Set when this expense is a debt payment. */
+    public function debt(): BelongsTo
+    {
+        return $this->belongsTo(Debt::class);
+    }
+
+    /** The income a debt payment was taken from, when the user said which. */
+    public function income(): BelongsTo
+    {
+        return $this->belongsTo(Income::class);
+    }
+
     public function monthlyAmount(): float
     {
         if (!$this->is_recurring) {
