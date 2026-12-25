@@ -117,8 +117,9 @@ class SpendingInsightsService
             return null;
         }
 
-        $fixed = (float) $expenses->where('is_recurring', true)->sum(fn (Expense $e) => $e->amountInMonth());
-        $oneTime = $expenses->where('is_recurring', false);
+        // A debt payment is not a daily habit, so it must not be multiplied over the month
+        [$once, $oneTime] = $expenses->partition(fn (Expense $e) => $e->is_recurring || $e->debt_id !== null);
+        $fixed = (float) $once->sum(fn (Expense $e) => $e->amountInMonth());
         $soFar = (float) $oneTime->filter(fn (Expense $e) => $e->spent_at->lte($today))->sum(fn (Expense $e) => $e->amountInMonth());
 
         return round($fixed + max((float) $oneTime->sum(fn (Expense $e) => $e->amountInMonth()), $soFar / $today->day * $month->daysInMonth), 2);
@@ -200,6 +201,7 @@ class SpendingInsightsService
                     'previous' => $before,
                     'change' => $before === null ? null : round($amount - $before, 2),
                     'change_pct' => $before > 0 ? (int) round(($amount - $before) / $before * 100) : null,
+                    'pays_debt' => $items->contains(fn (Expense $e) => $e->debt_id !== null),
                     'limit' => $limits->has($category) ? (float) $limits[$category]->monthly_limit : null,
                 ];
             })
@@ -260,8 +262,10 @@ class SpendingInsightsService
             }
         }
 
-        // Categories without a limit that grew: holding them at the old level is the fix
+        // Categories without a limit that grew: holding them at the old level is the fix.
+        // Paying more of a debt is progress, not a leak.
         $rising = $categories->filter(fn ($c) => $c['limit'] === null
+            && ! $c['pays_debt']
             && ($c['change_pct'] ?? 0) >= 20
             && $c['change'] >= $noise
         )->sortByDesc('change');

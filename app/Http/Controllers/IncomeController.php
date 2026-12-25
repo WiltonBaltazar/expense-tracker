@@ -27,6 +27,7 @@ class IncomeController extends Controller
 
         $incomes = $user->incomes()
             ->whereBetween('received_at', [$startOfMonth, $endOfMonth])
+            ->withSum('debtPayments as used_for_debts', 'amount')
             ->orderByDesc('received_at')
             ->get();
 

@@ -160,6 +160,11 @@ function IncomeRow({ income, onEdit, onDelete }) {
                         </span>
                     )}
                 </div>
+                {Number(income.used_for_debts) > 0 && (
+                    <p className="text-[12px] text-gray-600 mt-1 tabular-nums">
+                        {fmtN(income.used_for_debts)} para dívidas, restam {fmtN(Math.max(0, income.amount - income.used_for_debts))}
+                    </p>
+                )}
             </div>
 
             {/* Date */}

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Income extends Model
 {
@@ -29,6 +30,16 @@ class Income extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function debtPayments(): HasMany
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    public function leftAfterDebts(): float
+    {
+        return max(0, round((float) $this->amount - (float) $this->debtPayments->sum(fn (Expense $e) => (float) $e->amount), 2));
     }
 
     public function monthlyAmount(): float

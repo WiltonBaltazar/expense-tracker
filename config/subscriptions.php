@@ -32,6 +32,12 @@ return [
             'audience' => 'user',
             'assignable' => true,
         ],
+        'debts' => [
+            'label' => 'Dívidas',
+            'description' => 'Registro de dívidas, pagamentos e prazo para acabar.',
+            'audience' => 'user',
+            'assignable' => true,
+        ],
     ],
 
     'duration_options_months' => [1, 3, 6, 12, 24],

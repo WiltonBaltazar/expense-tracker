@@ -1,3 +1,4 @@
+import MobileMenu from '@/Components/MobileMenu';
 import { Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { getPageMotionProps } from '@/lib/motion';
@@ -5,13 +6,14 @@ import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
 
 const NAV_ITEMS = [
     { name: 'painel',   label: 'Painel',    href: 'dashboard',     match: 'dashboard', feature: 'dashboard'   },
-    // Phones reach it from the dashboard: the bottom bar has no room for another tab
-    { name: 'anual',    label: 'Visão anual', href: 'annual.index', match: 'annual.*', feature: 'dashboard', desktopOnly: true },
+    // menuOnly: on phones these live in the drawer, leaving the bottom bar to the everyday sections
+    { name: 'anual',    label: 'Visão anual', href: 'annual.index', match: 'annual.*', feature: 'dashboard', menuOnly: true },
     { name: 'rendas',   label: 'Rendas',    href: 'incomes.index', match: 'incomes.*', feature: 'incomes'   },
     { name: 'despesas', label: 'Despesas',  href: 'expenses.index',match: 'expenses.*', feature: 'expenses'  },
+    { name: 'dividas',  label: 'Dívidas',   href: 'debts.index',   match: 'debts.*', feature: 'debts'     },
     { name: 'metas',    label: 'Metas',     href: 'goals.index',   match: 'goals.*', feature: 'goals'     },
-    { name: 'admin',    label: 'Admin',     href: 'admin.dashboard', match: 'admin.*'   },
-    { name: 'ajustes',  label: 'Ajustes',   href: 'settings.edit', match: 'settings.*'  },
+    { name: 'admin',    label: 'Admin',     href: 'admin.dashboard', match: 'admin.*', menuOnly: true },
+    { name: 'ajustes',  label: 'Ajustes',   href: 'settings.edit', match: 'settings.*', menuOnly: true },
 ];
 
 const NAV_ICONS = {
@@ -33,6 +35,11 @@ const NAV_ICONS = {
     despesas: (
         <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+        </svg>
+    ),
+    dividas: (
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth={1.75} stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 3.75h12A1.5 1.5 0 0119.5 5.25v15l-3-1.75-2.25 1.75L12 18.5l-2.25 1.75L7.5 18.5l-3 1.75v-15A1.5 1.5 0 016 3.75zM8.25 11.25h7.5M8.25 7.75h7.5" />
         </svg>
     ),
     metas: (
@@ -177,18 +184,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         </div>
                         <span style={{ fontSize: '15px', fontWeight: 700, color: '#1A1A1A' }}>FinTrack</span>
                     </Link>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <Link href={route('profile.edit')} style={{ width: '44px', height: '44px', borderRadius: '50%', background: 'rgba(0,182,121,0.1)', border: '1px solid rgba(0,182,121,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
-                            <span style={{ fontSize: '12px', fontWeight: 700, color: '#00B679' }}>{initial}</span>
-                        </Link>
-                        <Link href={route('logout')} method="post" as="button"
-                            title="Sair"
-                            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.15)', cursor: 'pointer', color: '#ef4444', textDecoration: 'none', flexShrink: 0 }}>
-                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
-                            </svg>
-                        </Link>
-                    </div>
+                    <MobileMenu user={user} items={navItems} icons={NAV_ICONS} isActive={isActiveRoute} />
                 </div>
             </div>
 
@@ -214,7 +210,7 @@ export default function AuthenticatedLayout({ header, children }) {
             {/* ── Mobile bottom nav ── */}
             <nav className="lg:hidden pb-safe" style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 50, background: '#FFFFFF', borderTop: '1px solid rgba(0,0,0,0.07)' }}>
                 <div style={{ height: '62px', display: 'flex', alignItems: 'center', justifyContent: 'space-around', padding: '0 4px' }}>
-                    {navItems.filter((item) => !item.desktopOnly).map((item) => {
+                    {navItems.filter((item) => !item.menuOnly).map((item) => {
                         const active = isActiveRoute(item.match);
                         return (
                             <Link

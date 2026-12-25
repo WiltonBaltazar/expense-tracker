@@ -77,6 +77,11 @@ class User extends Authenticatable
         return $this->hasMany(Expense::class);
     }
 
+    public function debts(): HasMany
+    {
+        return $this->hasMany(Debt::class);
+    }
+
     public function goals(): HasMany
     {
         return $this->hasMany(Goal::class);
@@ -147,6 +152,7 @@ class User extends Authenticatable
                 'expenses',
                 'goals',
                 'savings_wallet',
+                'debts',
             ];
         }
 
