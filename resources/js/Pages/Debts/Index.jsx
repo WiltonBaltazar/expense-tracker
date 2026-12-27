@@ -223,12 +223,12 @@ export default function Index({ debts, loans, incomes, month }) {
         <AuthenticatedLayout
             header={
                 <div className="flex items-center justify-between gap-4">
-                    <h2 className="text-[17px] font-bold text-gray-900 tracking-tight">Dívidas</h2>
+                    <h2 className="text-[17px] font-bold text-gray-900 tracking-tight">Dívidas e empréstimos</h2>
                     {debts.length > 0 && <button type="button" onClick={() => show({ type: 'debt' })} className={filled}>Nova dívida</button>}
                 </div>
             }
         >
-            <Head title="Dívidas" />
+            <Head title="Dívidas e empréstimos" />
             <div className="max-w-[1100px] mx-auto px-5 sm:px-6 lg:px-8 py-5 pb-28 lg:pb-10 space-y-4">
                 {open.length > 0 && <Summary open={open} currentMonth={month.key} />}
                 {open.length > 0 && <ul className="space-y-4">{cards(open)}</ul>}

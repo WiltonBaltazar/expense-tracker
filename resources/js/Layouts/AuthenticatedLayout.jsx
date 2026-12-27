@@ -10,7 +10,8 @@ const NAV_ITEMS = [
     { name: 'anual',    label: 'Visão anual', href: 'annual.index', match: 'annual.*', feature: 'dashboard', menuOnly: true },
     { name: 'rendas',   label: 'Rendas',    href: 'incomes.index', match: 'incomes.*', feature: 'incomes'   },
     { name: 'despesas', label: 'Despesas',  href: 'expenses.index',match: 'expenses.*', feature: 'expenses'  },
-    { name: 'dividas',  label: 'Dívidas',   href: 'debts.index',   match: 'debts.*', feature: 'debts'     },
+    // shortLabel: the bottom bar has no room for the full name
+    { name: 'dividas',  label: 'Dívidas e empréstimos', shortLabel: 'Dívidas', href: 'debts.index',   match: 'debts.*', feature: 'debts'     },
     { name: 'metas',    label: 'Metas',     href: 'goals.index',   match: 'goals.*', feature: 'goals'     },
     { name: 'admin',    label: 'Admin',     href: 'admin.dashboard', match: 'admin.*', menuOnly: true },
     { name: 'ajustes',  label: 'Ajustes',   href: 'settings.edit', match: 'settings.*', menuOnly: true },
@@ -219,7 +220,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                 style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', flex: 1, textDecoration: 'none', color: active ? '#00B679' : '#9CA3AF', transition: 'color 0.12s', minHeight: '44px' }}
                             >
                                 {NAV_ICONS[item.name]}
-                                <span style={{ fontSize: '9.5px', fontWeight: 600, letterSpacing: '0.02em' }}>{item.label}</span>
+                                <span style={{ fontSize: '9.5px', fontWeight: 600, letterSpacing: '0.02em' }}>{item.shortLabel ?? item.label}</span>
                             </Link>
                         );
                     })}
