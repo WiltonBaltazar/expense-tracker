@@ -5,7 +5,8 @@ import { useState } from 'react';
 
 const signed = (v) => money(v).replace('-', '−');
 
-function LoanForm({ loan, balance, onClose }) {
+/** `balance` is what the wallet holds today; without it the form skips the preview of what is left. */
+export function LoanForm({ loan, balance, onClose }) {
     const { data, setData, post, put, processing, errors } = useForm({
         name: loan?.name ?? '', amount: loan?.amount ?? '', lent_at: loan?.lent_at ?? today(), due_at: loan?.due_at ?? '',
     });
@@ -28,7 +29,7 @@ function LoanForm({ loan, balance, onClose }) {
                 <div>
                     <label htmlFor="loan-amount" className={label}>Quanto emprestou (MT)</label>
                     <input id="loan-amount" type="number" inputMode="decimal" min="0.01" step="0.01" required value={data.amount} onChange={(e) => setData('amount', e.target.value)} aria-describedby="loan-amount-hint loan-amount-error" className={field} />
-                    {!loan && Number(data.amount) > 0 && (
+                    {!loan && balance !== undefined && Number(data.amount) > 0 && (
                         <p id="loan-amount-hint" aria-live="polite" className={`text-[13px] mt-1 tabular-nums ${after < 0 ? 'text-red-700' : 'text-gray-600'}`}>Ficam {signed(after)} na carteira.</p>
                     )}
                     <FieldError id="loan-amount-error">{errors.amount}</FieldError>

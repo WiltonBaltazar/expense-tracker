@@ -6,6 +6,7 @@ import ActionList from '@/Components/Dashboard/ActionList';
 import CategoryBreakdown from '@/Components/Dashboard/CategoryBreakdown';
 import MonthTrend from '@/Components/Dashboard/MonthTrend';
 import MonthVerdict from '@/Components/Dashboard/MonthVerdict';
+import { LoanForm } from '@/Components/Debts/Loans';
 import WalletCard from '@/Components/Wallet/WalletCard';
 import { CategoryOptions, SOURCE_LABELS, categoryLabel, frequencyForSource } from '@/lib/catalog';
 import { fmtShort } from '@/lib/money';
@@ -494,6 +495,7 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
     const [showIncomeModal, setShowIncomeModal] = useState(false);
     const [showGoalModal, setShowGoalModal] = useState(false);
     const [showSavingsModal, setShowSavingsModal] = useState(false);
+    const [showLoanModal, setShowLoanModal] = useState(false);
     const [suggestedSaving, setSuggestedSaving] = useState('');
     const [fabOpen, setFabOpen] = useState(false);
     const { reduceMotion } = useMotionPreference();
@@ -507,7 +509,8 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
     const canExpenses = hasFeature('expenses');
     const canGoals = hasFeature('goals');
     const canSavingsWallet = hasFeature('savings_wallet');
-    const hasFabActions = canGoals || canIncomes || canExpenses;
+    const canLend = hasFeature('debts');
+    const hasFabActions = canGoals || canIncomes || canExpenses || canLend;
 
     function openSavings(amount = '') {
         setSuggestedSaving(amount);
@@ -545,6 +548,11 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
             {canExpenses && <QuickExpenseModal show={showExpenseModal} onClose={() => setShowExpenseModal(false)} />}
             {canIncomes && <QuickIncomeModal show={showIncomeModal} onClose={() => setShowIncomeModal(false)} />}
             {canGoals && <QuickGoalModal show={showGoalModal} onClose={() => setShowGoalModal(false)} />}
+            {canLend && (
+                <Modal show={showLoanModal} onClose={() => setShowLoanModal(false)} maxWidth="md">
+                    <LoanForm balance={insights.is_current ? insights.wallet.balance : undefined} onClose={() => setShowLoanModal(false)} />
+                </Modal>
+            )}
             {canSavingsWallet && <SavingsTransferModal key={suggestedSaving} suggestedAmount={suggestedSaving} show={showSavingsModal} onClose={() => setShowSavingsModal(false)} />}
 
             <motion.div
@@ -659,6 +667,20 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
                                         <span className="text-[12px] font-semibold text-gray-700">Nova Meta</span>
                                         <span className="w-7 h-7 rounded-full bg-[#00B679]/10 flex items-center justify-center text-brand-800">
                                             <svg width="14" height="14" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22" /></svg>
+                                        </span>
+                                    </motion.button>
+                                )}
+
+                                {canLend && (
+                                    <motion.button
+                                        onClick={() => { setShowLoanModal(true); setFabOpen(false); }}
+                                        className="flex items-center gap-2 bg-white border border-black/10 rounded-full px-3 py-2 shadow-md hover:bg-gray-50 transition-colors"
+                                        whileHover={reduceMotion ? undefined : { x: -2 }}
+                                        whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                                    >
+                                        <span className="text-[12px] font-semibold text-gray-700">Emprestar dinheiro</span>
+                                        <span className="w-7 h-7 rounded-full bg-[#00B679]/10 flex items-center justify-center text-brand-800">
+                                            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" /></svg>
                                         </span>
                                     </motion.button>
                                 )}
