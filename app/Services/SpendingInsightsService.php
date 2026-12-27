@@ -27,7 +27,8 @@ class SpendingInsightsService
     private const MIN_DAYS_FOR_PROJECTION = 7;
 
     public function __construct(
-        private FinancialSplitterService $splitter
+        private FinancialSplitterService $splitter,
+        private WalletService $wallet
     ) {}
 
     public function forMonth(User $user, Carbon $month): array
@@ -53,6 +54,7 @@ class SpendingInsightsService
             'base_income' => $base,
             'spending_limit' => round($limit, 2),
             'saved' => (float) $status['economia']['transferido'],
+            'wallet' => $this->wallet->forMonth($user, $month),
             'projected' => $isCurrent ? $this->projectedSpending($expenses, $month) : null,
             'per_day' => $isCurrent && $base > 0 ? round(max(0, $limit - $spent) / $daysLeft, 2) : null,
         ];
@@ -130,6 +132,22 @@ class SpendingInsightsService
         $month = $f['month_name'];
         $spent = $this->money($f['spent']);
 
+        ['carried' => $carried, 'balance' => $balance] = $f['wallet'];
+
+        if ($f['base_income'] <= 0 && $carried > 0) {
+            return [
+                'tone' => $balance < 0 ? 'bad' : 'neutral',
+                'title' => match (true) {
+                    $balance < 0 => 'Saiu mais dinheiro do que tinha',
+                    $f['is_current'] => "Tem {$this->money($balance)} na carteira",
+                    default => ucfirst($month)." fechou com {$this->money($balance)} na carteira",
+                },
+                'detail' => "Vieram {$this->money($carried)} dos meses anteriores e gastou {$spent}. ".($f['is_current']
+                    ? 'Quando receber mais dinheiro, registre-o para somar à carteira.'
+                    : 'Não houve renda registrada neste mês.'),
+            ];
+        }
+
         if ($f['base_income'] <= 0) {
             return [
                 'tone' => 'neutral',
@@ -142,10 +160,12 @@ class SpendingInsightsService
         $over = $f['spent'] - $f['spending_limit'];
 
         if ($f['spent'] > $f['base_income']) {
+            $covered = $f['spent'] <= $f['base_income'] + $carried;
+
             return [
-                'tone' => 'bad',
+                'tone' => $covered ? 'warn' : 'bad',
                 'title' => $f['is_current'] ? 'Já gastou mais do que ganha num mês' : ucfirst($month).' custou mais do que a sua renda',
-                'detail' => "Gastou {$spent} para uma renda de {$this->money($f['base_income'])}. A diferença de {$this->money($f['spent'] - $f['base_income'])} sai da poupança ou vira dívida.",
+                'detail' => "Gastou {$spent} para uma renda de {$this->money($f['base_income'])}. A diferença de {$this->money($f['spent'] - $f['base_income'])} ".($covered ? 'saiu do que sobrou dos meses anteriores.' : 'sai da poupança ou vira dívida.'),
             ];
         }
 
@@ -227,6 +247,10 @@ class SpendingInsightsService
 
     private function actions(User $user, array $f, array $status, Collection $categories, Collection $expenses): array
     {
+        if ($f['base_income'] <= 0 && $f['wallet']['carried'] > 0) {
+            return []; // Living off earlier months: there is no plan to measure against
+        }
+
         if ($f['base_income'] <= 0) {
             return [[
                 'id' => 'add-income', 'type' => 'income', 'impact' => 0,
@@ -310,7 +334,7 @@ class SpendingInsightsService
 
         if ($f['is_current']) {
             $missing = (float) $status['economia']['restante'];
-            $free = $f['base_income'] - $f['spent'] - $f['saved'];
+            $free = $f['base_income'] - $f['spent'] - $f['saved'] + $f['wallet']['carried'] - $f['wallet']['lent'] + $f['wallet']['repaid'];
             $possible = floor(min($missing, $free));
 
             if ($possible >= max(1, $noise)) {
@@ -318,7 +342,7 @@ class SpendingInsightsService
                     'id' => 'save', 'type' => 'savings', 'amount' => $possible, 'impact' => $possible,
                     'title' => "Guarde {$this->money($possible)} agora",
                     'detail' => $possible < floor($missing)
-                        ? "É o que sobra da renda. O plano pedia mais {$this->money($missing)}, mas parte já foi gasta."
+                        ? "É o que lhe sobra. O plano pedia mais {$this->money($missing)}, mas parte já foi gasta."
                         : "Completa a poupança prevista de {$this->money($status['economia']['alocado'])}. Guardar antes de gastar é o que mais ajuda.",
                     'label' => 'Registrar poupança',
                 ]);

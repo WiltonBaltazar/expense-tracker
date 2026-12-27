@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Debt;
 use App\Models\Expense;
 use App\Models\Income;
+use App\Models\Loan;
+use App\Models\LoanRepayment;
 use App\Models\User;
-use App\Services\FinancialSplitterService;
+use App\Services\WalletService;
 use App\Support\FinanceCatalog;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -22,7 +24,7 @@ class DebtController extends Controller
     /** Older incomes are long spent; offering them would only clutter the list. */
     private const INCOME_MONTHS = 6;
 
-    public function index(Request $request, FinancialSplitterService $splitter)
+    public function index(Request $request, WalletService $wallet)
     {
         $user = $request->user();
         $now = Carbon::now();
@@ -45,12 +47,8 @@ class DebtController extends Controller
                 ])->values()->all(),
             ])->all(),
             'incomes' => $this->incomes($user, $now),
-            'month' => [
-                'key' => $now->format('Y-m'),
-                'income' => round($splitter->getIncomeForMonth($user, $now), 2),
-                'spent' => round((float) $splitter->getMonthlyExpensesByBucket($user, $now)['total'], 2),
-                'saved' => round($splitter->getSavingsTransferredForMonth($user, $now), 2),
-            ],
+            'loans' => $this->loans($user),
+            'month' => ['key' => $now->format('Y-m'), ...$wallet->forMonth($user, $now)],
         ]);
     }
 
@@ -158,6 +156,24 @@ class DebtController extends Controller
             'total_amount.min' => $paid > 0 ? 'Já pagou '.self::money($paid).': o total não pode ser menor.' : 'O valor tem de ser maior do que zero.',
             'monthly_payment.min' => 'O valor mensal tem de ser maior do que zero.',
         ]);
+    }
+
+    private function loans(User $user): array
+    {
+        return $user->loans()->with('repayments')->latest('lent_at')->latest('id')->get()->map(fn (Loan $l) => [
+            'id' => $l->id,
+            'name' => $l->name,
+            'amount' => (float) $l->amount,
+            'repaid' => $l->repaidAmount(),
+            'remaining' => $l->remainingAmount(),
+            'lent_at' => $l->lent_at->format('Y-m-d'),
+            'due_at' => $l->due_at?->format('Y-m-d'),
+            'repayments' => $l->repayments->sortByDesc(fn (LoanRepayment $r) => [$r->received_at, $r->id])->map(fn (LoanRepayment $r) => [
+                'id' => $r->id,
+                'amount' => (float) $r->amount,
+                'received_at' => $r->received_at->format('Y-m-d'),
+            ])->values()->all(),
+        ])->all();
     }
 
     private function incomes(User $user, Carbon $now): array

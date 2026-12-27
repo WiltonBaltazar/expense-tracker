@@ -25,6 +25,8 @@ class Income extends Model
     protected $casts = [
         'amount' => 'decimal:2',
         'received_at' => 'date',
+        'reviewed_until' => 'date',
+        'stopped_from' => 'date',
     ];
 
     public function user(): BelongsTo

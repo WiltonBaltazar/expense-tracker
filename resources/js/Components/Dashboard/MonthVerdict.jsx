@@ -60,7 +60,7 @@ export default function MonthVerdict({ insights, bucketStatus }) {
                         </p>
                         {base > 0 && (
                             <p className={`font-semibold tabular-nums text-right ${left < 0 ? 'text-red-600' : 'text-gray-900'}`}>
-                                {left < 0 ? `${fmtShort(-left)} acima da renda${parts[2].value > 0 ? ', com a poupança' : ''}` : `Sobram ${fmtShort(left)}`}
+                                {left < 0 ? `${fmtShort(-left)} acima da renda${parts[2].value > 0 ? ', com a poupança' : ''}` : `Restam ${fmtShort(left)} desta renda`}
                             </p>
                         )}
                     </div>

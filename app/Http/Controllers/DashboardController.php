@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\FinancialSplitterService;
+use App\Services\MissingIncomeService;
 use App\Services\SpendingInsightsService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -12,7 +13,8 @@ class DashboardController extends Controller
 {
     public function __construct(
         private FinancialSplitterService $splitter,
-        private SpendingInsightsService $insights
+        private SpendingInsightsService $insights,
+        private MissingIncomeService $missing
     ) {}
 
     public function index(Request $request)
@@ -85,6 +87,7 @@ class DashboardController extends Controller
             'topWants'         => $topWants,
             'monthIncome'      => $monthIncome,
             'insights'         => $this->insights->forMonth($user, $month),
+            'missingIncomes'   => array_sum(array_map(fn ($group) => count($group['entries']), $this->missing->forUser($user))),
             'weeklyBudget'      => $weeklyBudget,
             'savingsTransfers'  => $savingsTransfers,
             'currentMonth'     => $month->format('Y-m'),

@@ -47,7 +47,7 @@ class ExcelExportService
     /** @param  list<int>  $years */
     private function build(User $user, array $years, ?int $onlyYear): Spreadsheet
     {
-        $user->loadMissing(['incomes', 'expenses', 'goals', 'budgetLimits', 'savingsTransfers', 'goalTransfers.goal', 'debts.payments', 'incomePlans', 'setting']);
+        $user->loadMissing(['incomes', 'expenses', 'goals', 'budgetLimits', 'savingsTransfers', 'goalTransfers.goal', 'debts.payments', 'loans.repayments', 'incomePlans', 'setting']);
 
         $book = new Spreadsheet;
         $book->removeSheetByIndex(0);
@@ -129,13 +129,22 @@ class ExcelExportService
         $row++;
         $balance = $total('Renda menos gastos', fn ($c) => "={$c}{$income}-{$c}{$expenses}");
         $savings = $line('Guardado na poupança', $summary['savings']['values'], true);
-        $total('Sobra depois da poupança', fn ($c) => "={$c}{$balance}-{$c}{$savings}");
+        $left = $total('Sobra depois da poupança', fn ($c) => "={$c}{$balance}-{$c}{$savings}");
+        $row++;
+
+        // Each month opens with what the previous one left; the year shows its first opening and its last closing
+        $opening = $row;
+        $closing = $row + 2;
+        $line('Veio do mês anterior', [$summary['carried'], ...array_map(fn ($i) => '='.$this->monthColumn($i - 1).$closing, range(1, 11))]);
+        $sheet->setCellValue("N{$opening}", "=B{$opening}");
+        $lent = $line('Emprestado a outros, menos devolvido', $summary['lent']['values']);
+        $total('Dinheiro na carteira', fn ($c) => "={$c}{$opening}+{$c}{$left}-{$c}{$lent}");
 
         $this->planSummary($sheet, $user, compact('income', 'needs', 'wants', 'savings', 'balance'));
 
         $sheet->getStyle('B13:N'.($row - 1))->getNumberFormat()->setFormatCode(self::MONEY);
         $sheet->getStyle("N{$headerRow}:N".($row - 1))->getFont()->setBold(true);
-        $sheet->getColumnDimension('A')->setWidth(34);
+        $sheet->getColumnDimension('A')->setWidth(38);
         foreach (range('B', 'N') as $column) {
             $sheet->getColumnDimension($column)->setWidth(14);
         }
@@ -192,16 +201,16 @@ class ExcelExportService
         $groups = FinanceCatalog::groups();
         $this->table($book, 'Despesas', [
             'Data' => 'date', 'Descrição' => 'text', 'Grupo' => 'text', 'Categoria' => 'text', 'Tipo' => 'text',
-            'Valor' => 'money', 'Repete' => 'text', 'Custo no mês' => 'money', 'Pagamento' => 'text', 'Notas' => 'text',
+            'Valor' => 'money', 'Repete' => 'text', 'Último mês' => 'date', 'Custo no mês' => 'money', 'Pagamento' => 'text', 'Notas' => 'text',
         ], $user->expenses
             // A bill that started earlier and still repeats belongs to this year too
-            ->filter(fn ($e) => $in($e->spent_at) || ($e->is_recurring && $e->spent_at->year < $year))
+            ->filter(fn ($e) => $in($e->spent_at) || ($e->is_recurring && $e->spent_at->year < $year && ($e->ends_on === null || $e->ends_on->year >= $year)))
             ->sortBy('spent_at')
             ->map(fn ($e) => [
                 $e->spent_at, $e->description, $groups[FinanceCatalog::groupOf($e->category)], FinanceCatalog::categoryLabel($e->category),
                 self::BUCKETS[$e->bucket] ?? $e->bucket, $e->amount,
                 $e->is_recurring ? (self::FREQUENCIES[$e->frequency] ?? $e->frequency) : 'Não',
-                $e->amountInMonth(), $this->payment($e->payment_method), $e->notes,
+                $e->ends_on, $e->amountInMonth(), $this->payment($e->payment_method), $e->notes,
             ]));
 
         $deposits = $user->savingsTransfers->map(fn ($t) => [$t->transferred_at, 'Depósito na poupança', null, $t->amount, $t->note]);
@@ -219,6 +228,10 @@ class ExcelExportService
         $this->table($book, 'Dívidas', [
             'Dívida' => 'text', 'Total' => 'money', 'Pago' => 'money', 'Falta' => 'money', 'Por mês' => 'money',
         ], $user->debts->map(fn ($d) => [$d->name, $d->total_amount, $d->paidAmount(), $d->remainingAmount(), $d->monthly_payment]));
+
+        $this->table($book, 'Empréstimos', [
+            'Emprestado a' => 'text', 'Data' => 'date', 'Valor' => 'money', 'Devolvido' => 'money', 'Falta' => 'money', 'Prazo' => 'date',
+        ], $user->loans->map(fn ($l) => [$l->name, $l->lent_at, $l->amount, $l->repaidAmount(), $l->remainingAmount(), $l->due_at]));
 
         $this->table($book, 'Limites', ['Categoria' => 'text', 'Limite mensal' => 'money'],
             $user->budgetLimits->map(fn ($l) => [FinanceCatalog::categoryLabel($l->category), $l->monthly_limit]));

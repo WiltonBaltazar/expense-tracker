@@ -16,6 +16,8 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminPlanController;
 use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\BudgetLimitController;
+use App\Http\Controllers\LoanController;
+use App\Http\Controllers\MissingIncomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SavingsTransferController;
 use App\Http\Controllers\SettingController;
@@ -70,6 +72,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/rendas/{income}', [IncomeController::class, 'update'])->name('incomes.update');
         Route::delete('/rendas/{income}', [IncomeController::class, 'destroy'])->name('incomes.destroy');
 
+        // Months of a regular income that were never registered
+        Route::post('/rendas/em-falta', [MissingIncomeController::class, 'store'])->name('incomes.missing.store');
+        Route::post('/rendas/em-falta/parar', [MissingIncomeController::class, 'stop'])->name('incomes.missing.stop');
+
         // Spread one income over several months
         Route::get('/rendas/distribuir', [IncomePlanController::class, 'index'])->name('incomes.planner');
         Route::post('/rendas/planos', [IncomePlanController::class, 'store'])->name('incomes.plans.store');
@@ -82,6 +88,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/despesas', [ExpenseController::class, 'index'])->name('expenses.index');
         Route::post('/despesas', [ExpenseController::class, 'store'])->name('expenses.store');
         Route::put('/despesas/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
+        Route::put('/despesas/{expense}/terminar', [ExpenseController::class, 'end'])->name('expenses.end');
         Route::delete('/despesas/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
 
         // Budget limits
@@ -99,6 +106,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/dividas/{debt}/pagamentos', [DebtController::class, 'pay'])->name('debts.pay');
         Route::delete('/dividas/{debt}/pagamentos/{payment}', [DebtController::class, 'destroyPayment'])
             ->scopeBindings()->name('debts.payments.destroy');
+
+        // Money lent to other people, shown on the debts page
+        Route::post('/emprestimos', [LoanController::class, 'store'])->name('loans.store');
+        Route::put('/emprestimos/{loan}', [LoanController::class, 'update'])->name('loans.update');
+        Route::delete('/emprestimos/{loan}', [LoanController::class, 'destroy'])->name('loans.destroy');
+        Route::post('/emprestimos/{loan}/devolucoes', [LoanController::class, 'repay'])->name('loans.repay');
+        Route::delete('/emprestimos/{loan}/devolucoes/{repayment}', [LoanController::class, 'destroyRepayment'])
+            ->scopeBindings()->name('loans.repayments.destroy');
     });
 
     // Goals

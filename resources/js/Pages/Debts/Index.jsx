@@ -1,47 +1,14 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import FlashToast from '@/Components/FlashToast';
 import Modal from '@/Components/Modal';
+import Loans from '@/Components/Debts/Loans';
 import PayoffCalculator from '@/Components/Debts/PayoffCalculator';
+import { FieldError, Sheet, card, date, field, filled, focus, label, money, quiet, tinted, today } from '@/Components/Debts/ui';
 import { firstPayment, monthYear, payoff } from '@/lib/debt';
-import { fmtShort } from '@/lib/money';
-import { DialogTitle } from '@headlessui/react';
 import { Head, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
 const PAYMENT_LABELS = { dinheiro: 'Dinheiro', mpesa: 'M-Pesa', emola: 'e-Mola', mkesh: 'mKesh', banco: 'Banco' };
-
-const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700';
-const card = 'bg-white rounded-xl border border-black/7 shadow-sm';
-const label = 'block text-[13px] font-semibold text-gray-700 mb-1.5';
-const field = 'w-full min-h-[44px] px-3 py-2 rounded-lg bg-gray-50 border border-black/10 text-[14px] text-gray-900 focus:border-brand-700 focus:ring-2 focus:ring-brand-500/20 focus:bg-white';
-const filled = `inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-brand-800 text-white text-[14px] font-semibold hover:bg-brand-900 disabled:opacity-50 transition-colors ${focus}`;
-const tinted = `inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-brand-50 text-brand-800 text-[14px] font-semibold hover:bg-brand-100 disabled:opacity-50 transition-colors ${focus}`;
-const quiet = `min-h-[44px] px-2 rounded text-[13px] font-semibold hover:underline ${focus}`;
-
-const money = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 2, maximumFractionDigits: 2 }) + ' MT';
-const date = (iso) => iso.split('-').reverse().join('/');
-const today = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
-function FieldError({ id, children }) {
-    return children ? <p id={id} role="alert" className="text-[13px] text-red-600 mt-1">{children}</p> : null;
-}
-
-function Sheet({ title, onClose, children }) {
-    return (
-        <div className="bg-white rounded-2xl p-5 sm:p-6">
-            <div className="flex items-start justify-between gap-4 mb-5">
-                <DialogTitle className="text-[18px] font-bold text-gray-900 break-words min-w-0">{title}</DialogTitle>
-                <button type="button" onClick={onClose} aria-label="Fechar" className={`-m-2 w-11 h-11 flex-none flex items-center justify-center rounded text-gray-500 hover:text-gray-900 ${focus}`}>
-                    <svg aria-hidden="true" width="16" height="16" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
-            </div>
-            {children}
-        </div>
-    );
-}
 
 function DebtForm({ debt, onClose }) {
     const { data, setData, post, put, processing, errors } = useForm({
@@ -87,7 +54,6 @@ function PaymentForm({ debt, incomes, month, onClose }) {
     });
     const amount = Number(data.amount) || 0;
     const left = Math.max(0, debt.remaining - amount);
-    const available = month.income - month.spent - month.saved;
     const thisMonth = data.paid_at.slice(0, 7) === month.key;
     const income = incomes.find((i) => i.id === Number(data.income_id));
 
@@ -134,7 +100,7 @@ function PaymentForm({ debt, incomes, month, onClose }) {
                     <dl aria-live="polite" className="rounded-lg bg-gray-50 px-4 py-3 space-y-1 text-[14px] text-gray-700 tabular-nums">
                         <div className="flex justify-between gap-4"><dt>Fica a dever</dt><dd className="font-semibold whitespace-nowrap text-gray-900">{money(left)}</dd></div>
                         {income && income.left >= amount && <div className="flex justify-between gap-4"><dt>Resta desta renda</dt><dd className="font-semibold whitespace-nowrap text-gray-900">{money(income.left - amount)}</dd></div>}
-                        {thisMonth && <div className="flex justify-between gap-4"><dt>Sobra neste mês</dt><dd className={`font-semibold whitespace-nowrap ${available - amount < 0 ? 'text-red-700' : 'text-gray-900'}`}>{money(available - amount).replace('-', '−')}</dd></div>}
+                        {thisMonth && <div className="flex justify-between gap-4"><dt>Resta na carteira</dt><dd className={`font-semibold whitespace-nowrap ${month.balance - amount < 0 ? 'text-red-700' : 'text-gray-900'}`}>{money(month.balance - amount).replace('-', '−')}</dd></div>}
                     </dl>
                 )}
                 <button type="submit" disabled={processing} className={`${filled} w-full`}>{processing ? 'Salvando...' : 'Registrar pagamento'}</button>
@@ -240,7 +206,7 @@ function Summary({ open, currentMonth }) {
     );
 }
 
-export default function Index({ debts, incomes, month }) {
+export default function Index({ debts, loans, incomes, month }) {
     const [form, setForm] = useState(null); // { type: 'debt' | 'pay', debt? }
     // Kept while the dialog closes, so its content does not vanish mid-transition
     const [visible, setVisible] = useState(false);
@@ -279,6 +245,7 @@ export default function Index({ debts, incomes, month }) {
                         <button type="button" onClick={() => show({ type: 'debt' })} className={filled}>Registrar dívida</button>
                     </section>
                 )}
+                <Loans loans={loans} balance={month.balance} />
             </div>
             <Modal show={visible} onClose={close} maxWidth="md">
                 {form?.type === 'debt' && <DebtForm debt={form.debt} onClose={close} />}
