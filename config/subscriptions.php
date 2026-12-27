@@ -34,7 +34,7 @@ return [
         ],
         'debts' => [
             'label' => 'Dívidas',
-            'description' => 'Registro de dívidas, pagamentos e prazo para acabar.',
+            'description' => 'Registro de dívidas, pagamentos e dinheiro emprestado a outros.',
             'audience' => 'user',
             'assignable' => true,
         ],

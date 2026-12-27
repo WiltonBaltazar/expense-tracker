@@ -143,7 +143,12 @@ class FinancialSplitterService
                 }
 
                 $latestKey = $entries->max(fn ($income) => $income->received_at->format('Y-m'));
-                $latest = $entries->filter(fn ($income) => $income->received_at->format('Y-m') === $latestKey);
+                $latest = $entries->filter(fn ($income) => $income->received_at->format('Y-m') === $latestKey
+                    && ! ($income->stopped_from && $income->stopped_from->format('Y-m') <= $monthKey));
+
+                if ($latest->isEmpty()) {
+                    return 0.0;
+                }
 
                 // Weekly/fortnightly pay may be logged once or at every payment.
                 if (in_array($frequency, ['semanal', 'quinzenal'], true)) {

@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Income;
+use App\Services\MissingIncomeService;
+use App\Services\WalletService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class IncomeController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, WalletService $wallet, MissingIncomeService $missing)
     {
         $user = $request->user();
         $month = $request->query('month')
@@ -36,6 +38,8 @@ class IncomeController extends Controller
         return Inertia::render('Incomes/Index', [
             'incomes' => $incomes,
             'monthTotal' => $monthTotal,
+            'wallet' => $wallet->forMonth($user, $month),
+            'missingIncomes' => $missing->forUser($user),
             'currentMonth' => $month->format('Y-m'),
             'currentMonthLabel' => $month->translatedFormat('F Y'),
         ]);

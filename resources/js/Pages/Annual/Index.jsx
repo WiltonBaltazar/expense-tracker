@@ -23,7 +23,7 @@ function YearLink({ year, enabled, label, d }) {
 }
 
 function Overview({ summary }) {
-    const { year, months, income, expenses, savings, balance } = summary;
+    const { year, months, income, expenses, savings, balance, carried, wallet } = summary;
     const spentMonths = months.map((m, i) => ({ ...m, spent: expenses.values[i] })).filter(m => m.spent > 0);
     const costliest = spentMonths.reduce((a, b) => (b.spent > (a?.spent ?? 0) ? b : a), null);
     const negative = months.filter((m, i) => income.values[i] > 0 && balance.values[i] < 0).length;
@@ -35,10 +35,11 @@ function Overview({ summary }) {
             </h3>
             <p className="text-[14px] leading-relaxed text-gray-600 mt-1 max-w-[70ch]">
                 {costliest && `${cap(costliest.label)} foi o mês mais caro, com ${fmtShort(costliest.spent)}. `}
+                {carried !== 0 && `Começou o ano com ${fmtShort(carried)} na carteira. `}
                 {negative > 0 && `Os gastos passaram a renda em ${negative} ${negative === 1 ? 'mês' : 'meses'}.`}
             </p>
-            <dl className="grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-2 mt-4 text-[14px]">
-                {[['Renda', income.total], ['Gastos', expenses.total], ['Guardado na poupança', savings.total]].map(([l, v]) => (
+            <dl className="grid grid-cols-1 sm:grid-cols-4 gap-x-8 gap-y-2 mt-4 text-[14px]">
+                {[['Renda', income.total], ['Gastos', expenses.total], ['Guardado na poupança', savings.total], [months.some((m) => m.is_current) ? 'Na carteira agora' : 'Na carteira no fim do ano', wallet.total]].map(([l, v]) => (
                     <div key={l} className="flex sm:block justify-between gap-3">
                         <dt className="text-gray-600">{l}</dt>
                         <dd className="font-semibold text-gray-900 tabular-nums">{fmtShort(v)}</dd>
@@ -54,7 +55,8 @@ function Overview({ summary }) {
 }
 
 function YearTable({ summary, open, toggle }) {
-    const { months, income, groups, expenses, savings, balance } = summary;
+    const { months, income, groups, expenses, savings, balance, lent, wallet } = summary;
+    const anyLent = lent.values.some((v) => v !== 0);
 
     const cells = (row, { strong = false, signed = false } = {}) => (
         <>
@@ -112,7 +114,9 @@ function YearTable({ summary, open, toggle }) {
                     {groups.map(g => section(g.key, g.label, g, g.rows))}
                     <tr className="border-t border-gray-300 font-semibold text-gray-900"><th scope="row" className={`${head} font-semibold`}>Total de gastos</th>{cells(expenses, { strong: true })}</tr>
                     <tr className="border-t border-gray-100 font-semibold text-gray-900"><th scope="row" className={`${head} font-semibold`}>Renda menos gastos</th>{cells(balance, { strong: true, signed: true })}</tr>
-                    <tr className="border-t border-gray-100 text-gray-800"><th scope="row" className={`${head} font-medium pb-4`}>Guardado na poupança</th>{cells(savings)}</tr>
+                    <tr className="border-t border-gray-100 text-gray-800"><th scope="row" className={`${head} font-medium`}>Guardado na poupança</th>{cells(savings)}</tr>
+                    {anyLent && <tr className="border-t border-gray-100 text-gray-800"><th scope="row" className={`${head} font-medium`}>Emprestado, menos devolvido</th>{cells(lent)}</tr>}
+                    <tr className="border-t border-gray-300 font-semibold text-gray-900"><th scope="row" className={`${head} font-semibold pb-4`}>Na carteira, no fim do mês</th>{cells(wallet, { strong: true, signed: true })}</tr>
                 </tbody>
             </table>
         </div>
@@ -120,7 +124,7 @@ function YearTable({ summary, open, toggle }) {
 }
 
 function MobileYear({ summary, open, toggle }) {
-    const { months, income, groups, expenses, balance } = summary;
+    const { months, income, groups, expenses, wallet } = summary;
     const past = months.map((m, i) => ({ ...m, i })).filter(m => !m.is_future && (income.values[m.i] > 0 || expenses.values[m.i] > 0)).reverse();
 
     return (
@@ -130,7 +134,7 @@ function MobileYear({ summary, open, toggle }) {
                 <ul className="divide-y divide-gray-100">
                     {past.map(m => {
                         const Row = m.can_open ? Link : 'div';
-                        const left = balance.values[m.i];
+                        const left = wallet.values[m.i];
                         return (
                             <li key={m.key}>
                                 <Row {...(m.can_open ? { href: route('dashboard', { month: m.key }) } : {})} className={`flex items-center justify-between gap-4 px-5 py-3 ${focus}`}>
@@ -138,7 +142,10 @@ function MobileYear({ summary, open, toggle }) {
                                         <span className="block text-[14.5px] font-semibold text-gray-900">{cap(m.label)}</span>
                                         <span className="block text-[12.5px] text-gray-600 tabular-nums">Ganhou {num(income.values[m.i])} · Gastou {num(expenses.values[m.i])}</span>
                                     </span>
-                                    <span className={`text-[14px] font-semibold tabular-nums whitespace-nowrap ${left < 0 ? 'text-red-600' : 'text-gray-900'}`}>{num(left)} MT</span>
+                                    <span className="text-right whitespace-nowrap">
+                                        <span className="block text-[12.5px] text-gray-600">Na carteira</span>
+                                        <span className={`block text-[14px] font-semibold tabular-nums ${left < 0 ? 'text-red-600' : 'text-gray-900'}`}>{num(left)} MT</span>
+                                    </span>
                                 </Row>
                             </li>
                         );
@@ -176,14 +183,14 @@ function MobileYear({ summary, open, toggle }) {
 }
 
 export default function Index({ summary, firstYear, currentYear }) {
-    const { year, income, expenses, savings } = summary;
+    const { year, income, expenses, savings, lent, carried } = summary;
     const [open, setOpen] = useState(() => new Set());
     const toggle = (key) => setOpen(prev => {
         const next = new Set(prev);
         if (!next.delete(key)) next.add(key);
         return next;
     });
-    const empty = income.total === 0 && expenses.total === 0 && savings.total === 0;
+    const empty = income.total === 0 && expenses.total === 0 && savings.total === 0 && carried === 0 && lent.values.every((v) => v === 0);
 
     return (
         <AuthenticatedLayout

@@ -16,7 +16,7 @@ FinTrack records incomes and expenses, splits income into Necessidades, Desejos 
 A budget built around the Metical and local payment methods (M-Pesa, e-Mola, mKesh, bank, cash), which can also spread a single income over several months.
 
 ## Capabilities and Constraints
-- Dashboard with month verdict, spending insights and category breakdown; incomes; expenses with recurring rules, category limits, payment method and notes; goals; savings wallet; debts (amount owed, monthly payment, payoff date, payments of any size taken from a chosen income and counted as expenses; no interest calculation); yearly view; Excel export (year or all records); income planner.
+- Dashboard with month verdict, spending insights and category breakdown; incomes; expenses with recurring rules, category limits, payment method and notes; goals; savings wallet; debts (amount owed, monthly payment, payoff date, payments of any size taken from a chosen income and counted as expenses; no interest calculation); money lent to other people and what they paid back; a running wallet that carries unused money into the next month; a reminder to confirm regular income that was never registered; recurring expenses with a last month and price changes that keep past months; yearly view; Excel export (year or all records); income planner.
 - Interface and routes are in Portuguese. Currency label is MT.
 - Plans come from the database (`subscription_plans`); registration accepts `?plan=<code>`.
 - Not built, never claim: bank or mobile-money sync, bill reminders, goal milestone alerts, PDF export, native apps.

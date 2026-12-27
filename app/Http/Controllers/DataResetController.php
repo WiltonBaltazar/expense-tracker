@@ -25,6 +25,7 @@ class DataResetController extends Controller
             $user->budgetLimits()->delete();
             $user->expenses()->delete();
             $user->debts()->delete();
+            $user->loans()->delete();
             $user->incomePlans()->delete();
             $user->incomes()->delete();
         });

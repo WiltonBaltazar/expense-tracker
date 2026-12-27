@@ -21,11 +21,13 @@ class Expense extends Model
         'spent_at',
         'is_recurring',
         'frequency',
+        'ends_on',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
         'spent_at' => 'date',
+        'ends_on' => 'date',
         'is_recurring' => 'boolean',
     ];
 
@@ -86,7 +88,7 @@ class Expense extends Model
             return $startDate->between($monthStart, $monthEnd);
         }
 
-        if ($startDate->isAfter($monthEnd)) {
+        if ($startDate->isAfter($monthEnd) || ($this->ends_on && $this->ends_on->lt($monthStart))) {
             return false;
         }
 

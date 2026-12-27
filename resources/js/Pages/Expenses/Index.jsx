@@ -1,4 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import EndRecurring from '@/Components/Expenses/EndRecurring';
+import FlashToast from '@/Components/FlashToast';
 import Modal from '@/Components/Modal';
 import MonthSelector from '@/Components/MonthSelector';
 import { Head, useForm, router } from '@inertiajs/react';
@@ -6,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { CATEGORIES, CategoryOptions, categoryLabel } from '@/lib/catalog';
+import { currentMonthKey, monthLabel, monthRange, shiftMonth } from '@/lib/month';
 import { getStaggerMotionProps, staggerItem } from '@/lib/motion';
 import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
 
@@ -49,7 +52,7 @@ const ChartTooltip = ({ active, payload }) => {
 // ── Form ──────────────────────────────────────────────────────────────────────
 function ExpenseForm({ onClose, expense = null, currentMonth }) {
     const defaultDate = expense?.spent_at?.split('T')[0] || `${currentMonth}-01`;
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, transform, processing, errors, reset } = useForm({
         description: expense?.description || '',
         notes: expense?.notes || '',
         payment_method: expense?.payment_method || '',
@@ -59,7 +62,18 @@ function ExpenseForm({ onClose, expense = null, currentMonth }) {
         spent_at: defaultDate,
         is_recurring: expense?.is_recurring || false,
         frequency: expense?.frequency || 'mensal',
+        last_month: expense?.ends_on?.slice(0, 7) || '',
+        from_now: true,
     });
+
+    const start = data.spent_at.slice(0, 7);
+    const latest = [currentMonthKey(), start, data.last_month].sort().at(-1);
+    // Editing a bill that already ran for some months: the old months may need to keep the old values
+    const hasPast = Boolean(expense?.is_recurring) && expense.spent_at.slice(0, 7) < currentMonth && data.spent_at === defaultDate;
+    const changesTotals = hasPast && data.is_recurring && (Number(data.amount) !== Number(expense.amount)
+        || ['frequency', 'category', 'bucket'].some((key) => data[key] !== expense[key]));
+
+    transform(({ from_now: fromNow, ...values }) => ({ ...values, apply_from: changesTotals && fromNow ? currentMonth : null }));
 
     function handleSubmit(e) {
         e.preventDefault();
@@ -148,6 +162,30 @@ function ExpenseForm({ onClose, expense = null, currentMonth }) {
                                 </select>
                             )}
                         </div>
+                        {hasPast && !data.is_recurring && (
+                            <p className="text-[13px] text-amber-800 mt-2">Assim, a despesa sai de todos os meses menos o primeiro. Para só parar de pagar, deixe-a recorrente e escolha o último mês.</p>
+                        )}
+                        {data.is_recurring && (
+                            <div className="mt-3">
+                                <label htmlFor="last-month" className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Último mês</label>
+                                <select id="last-month" value={data.last_month} onChange={e => setData('last_month', e.target.value)} className={inputCls}>
+                                    <option value="">Sem fim previsto</option>
+                                    {start && monthRange(start, shiftMonth(latest, 36)).map(m => <option key={m} value={m}>{monthLabel(m)}</option>)}
+                                </select>
+                                {errors.last_month && <p role="alert" className="text-[13px] text-red-600 mt-1">{errors.last_month}</p>}
+                            </div>
+                        )}
+                        {changesTotals && (
+                            <fieldset className="mt-3 rounded-lg bg-brand-50 px-3 py-2 text-[13px] text-gray-900">
+                                <legend className="sr-only">Quando vale a mudança</legend>
+                                {[[true, `Mudar a partir de ${monthLabel(currentMonth)}`], [false, 'Corrigir também os meses anteriores']].map(([value, text]) => (
+                                    <label key={text} className="flex items-center gap-2.5 min-h-[40px] cursor-pointer">
+                                        <input type="radio" name="from-now" checked={data.from_now === value} onChange={() => setData('from_now', value)} className="text-brand-800 focus:ring-brand-700" />
+                                        {text}
+                                    </label>
+                                ))}
+                            </fieldset>
+                        )}
                     </div>}
                 </div>
                 <div className="mt-4 flex justify-end gap-2">
@@ -175,7 +213,7 @@ function ExpenseRow({ expense, onEdit, onDelete }) {
     const initial  = (expense.description || '?').charAt(0).toUpperCase();
     const isNeeds  = expense.bucket === 'necessidades';
     const dateStr  = expense.is_recurring
-        ? `Desde ${new Date(expense.spent_at).toLocaleDateString('pt-BR')}`
+        ? `Desde ${new Date(expense.spent_at).toLocaleDateString('pt-BR')}${expense.ends_on ? ` até ${expense.ends_on.slice(0, 7).split('-').reverse().join('/')}` : ''}`
         : new Date(expense.spent_at).toLocaleDateString('pt-BR');
     const pmColor = expense.payment_method ? PAYMENT_COLORS[expense.payment_method] : null;
 
@@ -220,7 +258,7 @@ function ExpenseRow({ expense, onEdit, onDelete }) {
             </div>
 
             {/* Date – hidden on mobile */}
-            <span className="hidden sm:block text-[11.5px] text-gray-400 flex-shrink-0 min-w-[84px] text-right">{dateStr}</span>
+            <span className="hidden sm:block text-[11.5px] text-gray-400 flex-shrink-0 min-w-[84px] max-w-[110px] text-right">{dateStr}</span>
 
             {/* Amount */}
             <span className="font-mono text-[13.5px] font-semibold text-red-500 flex-shrink-0 min-w-[76px] sm:min-w-[90px] text-right">
@@ -634,6 +672,8 @@ function InsightsCard({ insights, monthTotal }) {
 export default function Index({ expenses, recurringExpenses, monthTotal, byBucket, currentMonth, budgetLimits, categoryTotals, insights }) {
     const [showForm, setShowForm] = useState(false);
     const [editingExpense, setEditingExpense] = useState(null);
+    const [endingExpense, setEndingExpense] = useState(null);
+    const [showEnd, setShowEnd] = useState(false);
     const { delete: destroy } = useForm();
     const { reduceMotion } = useMotionPreference();
     const staggerProps = getStaggerMotionProps(reduceMotion);
@@ -651,6 +691,12 @@ export default function Index({ expenses, recurringExpenses, monthTotal, byBucke
     const [filterPayment, setFilterPayment] = useState('');
 
     function handleDelete(id) {
+        const recurring = (recurringExpenses || []).find(e => e.id === id);
+        if (recurring) {
+            setEndingExpense(recurring);
+            setShowEnd(true);
+            return;
+        }
         if (confirm('Remover esta despesa?')) destroy(route('expenses.destroy', id));
     }
     function handleEdit(expense) { setEditingExpense(expense); setShowForm(false); }
@@ -696,6 +742,10 @@ export default function Index({ expenses, recurringExpenses, monthTotal, byBucke
             }
         >
             <Head title="Despesas" />
+            <FlashToast />
+            <Modal show={showEnd} onClose={() => setShowEnd(false)} maxWidth="md">
+                {endingExpense && <EndRecurring key={endingExpense.id} expense={endingExpense} onClose={() => setShowEnd(false)} />}
+            </Modal>
 
             <motion.div
                 className="max-w-[1100px] mx-auto px-5 sm:px-6 lg:px-8 py-5 pb-10"

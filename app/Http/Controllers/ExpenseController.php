@@ -6,6 +6,8 @@ use App\Models\Expense;
 use App\Services\SpendingInsightsService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class ExpenseController extends Controller
@@ -126,24 +128,7 @@ class ExpenseController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'description' => 'required|string|max:255',
-            'notes' => 'nullable|string|max:500',
-            'payment_method' => 'nullable|in:dinheiro,mpesa,emola,mkesh,banco',
-            'amount' => 'required|numeric|min:0.01',
-            'category' => 'required|string|max:255',
-            'bucket' => 'required|in:necessidades,desejos',
-            'spent_at' => 'required|date',
-            'is_recurring' => 'boolean',
-            'frequency' => 'required_if:is_recurring,true|nullable|in:semanal,quinzenal,mensal,bimestral,trimestral,semestral,anual',
-        ]);
-
-        $validated['is_recurring'] = $validated['is_recurring'] ?? false;
-        if (!$validated['is_recurring']) {
-            $validated['frequency'] = null;
-        }
-
-        $request->user()->expenses()->create($validated);
+        $request->user()->expenses()->create($this->validated($request));
 
         return redirect()->back()->with('success', 'Despesa registrada com sucesso!');
     }
@@ -152,32 +137,28 @@ class ExpenseController extends Controller
     {
         $this->authorize('update', $expense);
 
-        $validated = $request->validate([
-            'description' => 'required|string|max:255',
-            'notes' => 'nullable|string|max:500',
-            'payment_method' => 'nullable|in:dinheiro,mpesa,emola,mkesh,banco',
-            'amount' => 'required|numeric|min:0.01',
-            'category' => 'required|string|max:255',
-            'bucket' => 'required|in:necessidades,desejos',
-            'spent_at' => 'required|date',
-            'is_recurring' => 'boolean',
-            'frequency' => 'required_if:is_recurring,true|nullable|in:semanal,quinzenal,mensal,bimestral,trimestral,semestral,anual',
-        ]);
+        $validated = $this->validated($request, $expense);
+        $from = $request->validate(['apply_from' => 'nullable|date_format:Y-m'])['apply_from'] ?? null;
 
-        $validated['is_recurring'] = $validated['is_recurring'] ?? false;
-        if (!$validated['is_recurring']) {
-            $validated['frequency'] = null;
+        if ($from && $expense->is_recurring && $validated['is_recurring']) {
+            $this->changeFrom($expense, $validated, Carbon::createFromFormat('!Y-m', $from));
+        } else {
+            $expense->update($validated);
         }
-
-        if ($expense->debt_id) {
-            $validated['is_recurring'] = false;
-            $validated['frequency'] = null;
-            DebtController::ensureFits((float) $validated['amount'], $expense->debt, $expense->income, (float) $expense->amount);
-        }
-
-        $expense->update($validated);
 
         return redirect()->back()->with('success', 'Despesa atualizada com sucesso!');
+    }
+
+    /** Stops a recurring expense. The months already charged stay as they were. */
+    public function end(Request $request, Expense $expense)
+    {
+        $this->authorize('update', $expense);
+        abort_unless($expense->is_recurring, 404);
+
+        $data = $request->validate(['last_month' => 'required|date_format:Y-m']);
+        $expense->update(['ends_on' => $this->lastDay($data['last_month'], $expense->spent_at)]);
+
+        return redirect()->back()->with('success', 'Despesa terminada. Os meses anteriores não mudaram.');
     }
 
     public function destroy(Expense $expense)
@@ -187,5 +168,76 @@ class ExpenseController extends Controller
         $expense->delete();
 
         return redirect()->back()->with('success', 'Despesa removida com sucesso!');
+    }
+
+    /** Keeps the old version for the months before $from and starts the new one at its next charge. */
+    private function changeFrom(Expense $expense, array $validated, Carbon $from): void
+    {
+        $next = $from->copy();
+
+        // Stay on the same cycle: a quarterly bill must not move to another month
+        for ($i = 0; $i < 12 && ! $expense->appliesInMonth($next); $i++) {
+            $next->addMonth();
+        }
+
+        if (! $expense->appliesInMonth($next) || ($validated['ends_on'] && $next->gt($validated['ends_on']))) {
+            throw ValidationException::withMessages(['last_month' => 'Esta despesa já não se repete a partir desse mês.']);
+        }
+
+        if ($next->isSameMonth($expense->spent_at)) {
+            $expense->update($validated);
+
+            return;
+        }
+
+        DB::transaction(function () use ($expense, $validated, $next) {
+            $day = min($expense->spent_at->day, $next->daysInMonth);
+            $expense->user->expenses()->create([...$validated, 'spent_at' => $next->copy()->day($day)]);
+            $expense->update(['ends_on' => $next->copy()->subMonth()->endOfMonth()]);
+        });
+    }
+
+    private function validated(Request $request, ?Expense $expense = null): array
+    {
+        $validated = $request->validate([
+            'description' => 'required|string|max:255',
+            'notes' => 'nullable|string|max:500',
+            'payment_method' => 'nullable|in:dinheiro,mpesa,emola,mkesh,banco',
+            'amount' => 'required|numeric|min:0.01',
+            'category' => 'required|string|max:255',
+            'bucket' => 'required|in:necessidades,desejos',
+            'spent_at' => 'required|date',
+            'is_recurring' => 'boolean',
+            'frequency' => 'required_if:is_recurring,true|nullable|in:semanal,quinzenal,mensal,bimestral,trimestral,semestral,anual',
+            'last_month' => 'nullable|date_format:Y-m',
+        ]);
+
+        $lastMonth = $validated['last_month'] ?? null;
+        unset($validated['last_month']);
+
+        if ($expense?->debt_id) {
+            $validated['is_recurring'] = false;
+            DebtController::ensureFits((float) $validated['amount'], $expense->debt, $expense->income, (float) $expense->amount);
+        }
+
+        $validated['is_recurring'] = $validated['is_recurring'] ?? false;
+        $validated['ends_on'] = $validated['is_recurring'] && $lastMonth ? $this->lastDay($lastMonth, Carbon::parse($validated['spent_at'])) : null;
+
+        if (! $validated['is_recurring']) {
+            $validated['frequency'] = null;
+        }
+
+        return $validated;
+    }
+
+    private function lastDay(string $month, Carbon $start): Carbon
+    {
+        $end = Carbon::createFromFormat('!Y-m', $month)->endOfMonth()->startOfDay();
+
+        if ($end->lt($start)) {
+            throw ValidationException::withMessages(['last_month' => 'O último mês não pode ser anterior ao início.']);
+        }
+
+        return $end;
     }
 }

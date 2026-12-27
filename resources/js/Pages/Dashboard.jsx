@@ -6,6 +6,7 @@ import ActionList from '@/Components/Dashboard/ActionList';
 import CategoryBreakdown from '@/Components/Dashboard/CategoryBreakdown';
 import MonthTrend from '@/Components/Dashboard/MonthTrend';
 import MonthVerdict from '@/Components/Dashboard/MonthVerdict';
+import WalletCard from '@/Components/Wallet/WalletCard';
 import { CategoryOptions, SOURCE_LABELS, categoryLabel, frequencyForSource } from '@/lib/catalog';
 import { fmtShort } from '@/lib/money';
 import { Head, Link, useForm, router, usePage } from '@inertiajs/react';
@@ -485,7 +486,7 @@ function ExpenseItem({ expense, isLast }) {
 }
 
 // ── Page ─────────────────────────────────────────────────────────────────────
-export default function Dashboard({ allocations, bucketStatus, goals, recentExpenses, insights, weeklyBudget, savingsTransfers, currentMonth }) {
+export default function Dashboard({ allocations, bucketStatus, goals, recentExpenses, insights, weeklyBudget, savingsTransfers, missingIncomes, currentMonth }) {
     const page = usePage();
     const user = page.props.auth?.user;
     const features = page.props.auth?.subscription?.features ?? {};
@@ -555,6 +556,10 @@ export default function Dashboard({ allocations, bucketStatus, goals, recentExpe
 
                 <motion.div variants={staggerItem}>
                     <MonthVerdict insights={insights} bucketStatus={bucketStatus} />
+                </motion.div>
+
+                <motion.div variants={staggerItem}>
+                    <WalletCard wallet={insights.wallet} month={currentMonth} missing={canIncomes ? missingIncomes : 0} />
                 </motion.div>
 
                 <motion.div variants={staggerItem}>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Expense;
+use App\Models\Loan;
 use App\Models\User;
 use App\Support\FinanceCatalog;
 use Carbon\Carbon;
@@ -13,9 +14,13 @@ class AnnualSummaryService
 {
     private const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
+    public function __construct(
+        private WalletService $wallet
+    ) {}
+
     public function firstYear(User $user): int
     {
-        $user->loadMissing(['incomes', 'expenses', 'savingsTransfers']);
+        $user->loadMissing(['incomes', 'expenses', 'savingsTransfers', 'loans.repayments']);
 
         return min(array_filter([
             $user->subscriptionStartMonth()->year,
@@ -23,12 +28,13 @@ class AnnualSummaryService
             $user->incomes->min('received_at')?->year,
             $user->expenses->min('spent_at')?->year,
             $user->savingsTransfers->min('transferred_at')?->year,
+            $user->loans->min('lent_at')?->year,
         ]));
     }
 
     public function forYear(User $user, int $year): array
     {
-        $user->loadMissing(['incomes', 'expenses', 'savingsTransfers']);
+        $user->loadMissing(['incomes', 'expenses', 'savingsTransfers', 'loans.repayments']);
 
         $current = Carbon::now()->startOfMonth();
         $firstOpen = $user->subscriptionStartMonth();
@@ -82,6 +88,19 @@ class AnnualSummaryService
             fn () => 'Poupança'
         ));
 
+        // Net of what came back, so a month of repayments is negative
+        $lent = $this->sumRows($this->rows(
+            $elapsed,
+            $user->loans->toBase()->flatMap(fn (Loan $l) => [
+                [$l->lent_at->format('Y-m'), 'emprestado', (float) $l->amount],
+                ...$l->repayments->map(fn ($r) => [$r->received_at->format('Y-m'), 'emprestado', -(float) $r->amount])->all(),
+            ]),
+            fn () => 'Emprestado'
+        ));
+
+        $balance = $this->subtract($income, $expenses);
+        $carried = $this->wallet->carriedInto($user, Carbon::create($year, 1, 1));
+
         return [
             'year' => $year,
             'months' => $months->all(),
@@ -90,7 +109,10 @@ class AnnualSummaryService
             'expenses' => $expenses,
             'buckets' => $this->rows($elapsed, $charges->map(fn ($c) => [$c[0], $c[3], $c[2]]), fn (string $bucket) => ucfirst($bucket))->keyBy('key')->all(),
             'savings' => $savings,
-            'balance' => $this->subtract($income, $expenses),
+            'balance' => $balance,
+            'lent' => $lent,
+            'carried' => $carried,
+            'wallet' => $this->accumulated($carried, $elapsed->count(), $this->subtract($this->subtract($balance, $savings), $lent)),
         ];
     }
 
@@ -132,6 +154,19 @@ class AnnualSummaryService
     private function subtract(array $a, array $b): array
     {
         return $this->totalled(array_map(fn ($x, $y) => $x - $y, $a['values'], $b['values']));
+    }
+
+    /** Money in the wallet at the end of each elapsed month; the total is where the year stands. */
+    private function accumulated(float $opening, int $elapsed, array $change): array
+    {
+        $values = array_fill(0, 12, 0.0);
+        $money = $opening;
+
+        for ($i = 0; $i < $elapsed; $i++) {
+            $values[$i] = $money = round($money + $change['values'][$i], 2);
+        }
+
+        return ['values' => $values, 'total' => $money];
     }
 
     private function totalled(array $values): array

@@ -1,6 +1,10 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Modal from '@/Components/Modal';
 import MonthSelector from '@/Components/MonthSelector';
+import FlashToast from '@/Components/FlashToast';
+import MissingIncomes from '@/Components/Wallet/MissingIncomes';
+import WalletCard from '@/Components/Wallet/WalletCard';
+import { today } from '@/Components/Debts/ui';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
@@ -33,12 +37,13 @@ const PAYMENT_COLORS = {
 const inputCls = 'w-full px-3 py-2 rounded-lg bg-gray-50 border border-black/10 text-gray-900 text-[13px] outline-none focus:border-[#00B679]/50 focus:ring-2 focus:ring-[#00B679]/10 focus:bg-white transition-colors';
 
 // ── Form ──────────────────────────────────────────────────────────────────────
-function IncomeForm({ onClose, income = null, currentMonth }) {
-    const defaultDate = income?.received_at?.split('T')[0] || `${currentMonth}-01`;
+function IncomeForm({ onClose, income = null, topUp = false, currentMonth }) {
+    const now = today();
+    const defaultDate = income?.received_at?.split('T')[0] || (topUp && now.startsWith(currentMonth) ? now : `${currentMonth}-01`);
     const { data, setData, post, put, processing, errors, reset } = useForm({
-        source: income?.source || 'salario',
+        source: income?.source || (topUp ? 'outro' : 'salario'),
         amount: income?.amount || '',
-        frequency: income?.frequency || 'mensal',
+        frequency: income?.frequency || (topUp ? 'unico' : 'mensal'),
         description: income?.description || '',
         notes: income?.notes || '',
         payment_method: income?.payment_method || '',
@@ -57,7 +62,7 @@ function IncomeForm({ onClose, income = null, currentMonth }) {
     return (
         <div className="bg-white rounded-2xl p-6">
             <div className="flex items-center justify-between mb-5">
-                <h3 className="text-[16px] font-bold text-gray-900">{income ? 'Editar Renda' : 'Nova Renda'}</h3>
+                <h3 className="text-[16px] font-bold text-gray-900">{income ? 'Editar Renda' : topUp ? 'Adicionar dinheiro à carteira' : 'Nova Renda'}</h3>
                 <button onClick={onClose} className="text-gray-300 hover:text-gray-500 transition-colors p-1 rounded">
                     <svg width="16" height="16" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
@@ -240,8 +245,9 @@ function FilterBar({ search, onSearch, source, onSource, payment, onPayment, onC
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
-export default function Index({ incomes, monthTotal, currentMonth }) {
+export default function Index({ incomes, monthTotal, wallet, missingIncomes, currentMonth }) {
     const [showForm, setShowForm] = useState(false);
+    const [topUp, setTopUp] = useState(false);
     const [editingIncome, setEditingIncome] = useState(null);
     const { delete: destroy } = useForm();
     const { reduceMotion } = useMotionPreference();
@@ -256,7 +262,8 @@ export default function Index({ incomes, monthTotal, currentMonth }) {
         if (confirm('Remover esta renda?')) destroy(route('incomes.destroy', id));
     }
     function handleEdit(income) { setEditingIncome(income); setShowForm(false); }
-    function openNew() { setEditingIncome(null); setShowForm(true); }
+    function openNew() { setTopUp(false); setEditingIncome(null); setShowForm(true); }
+    function openTopUp() { setTopUp(true); setEditingIncome(null); setShowForm(true); }
     function clearFilters() { setSearch(''); setFilterSource(''); setFilterPayment(''); }
 
     const hasFilters = search || filterSource || filterPayment;
@@ -285,6 +292,7 @@ export default function Index({ incomes, monthTotal, currentMonth }) {
             }
         >
             <Head title="Rendas" />
+            <FlashToast />
 
             <motion.div
                 className="max-w-[1100px] mx-auto px-5 sm:px-6 lg:px-8 py-5 pb-10"
@@ -292,6 +300,12 @@ export default function Index({ incomes, monthTotal, currentMonth }) {
                 initial={staggerProps.initial}
                 animate={staggerProps.animate}
             >
+
+                <motion.div variants={staggerItem} className="mb-4">
+                    <WalletCard wallet={wallet} month={currentMonth} onAdd={openTopUp} />
+                </motion.div>
+
+                <MissingIncomes groups={missingIncomes} />
 
                 {/* Summary card */}
                 <motion.div variants={staggerItem} className="bg-white rounded-xl border border-black/7 shadow-sm p-5 mb-4 flex items-center justify-between flex-wrap gap-4">
@@ -318,7 +332,7 @@ export default function Index({ incomes, monthTotal, currentMonth }) {
 
                 {/* Form modal */}
                 <Modal show={showForm || !!editingIncome} onClose={() => { setShowForm(false); setEditingIncome(null); }} maxWidth="lg">
-                    <IncomeForm income={editingIncome} currentMonth={currentMonth} onClose={() => { setShowForm(false); setEditingIncome(null); }} />
+                    <IncomeForm income={editingIncome} topUp={topUp} currentMonth={currentMonth} onClose={() => { setShowForm(false); setEditingIncome(null); }} />
                 </Modal>
 
                 {/* Filter bar */}
