@@ -9,8 +9,8 @@ return [
             'assignable' => true,
         ],
         'incomes' => [
-            'label' => 'Rendas',
-            'description' => 'Registo e gestão de rendas.',
+            'label' => 'Rendimentos',
+            'description' => 'Registo e gestão de rendimentos.',
             'audience' => 'user',
             'assignable' => true,
         ],
@@ -34,7 +34,7 @@ return [
         ],
         'debts' => [
             'label' => 'Dívidas',
-            'description' => 'Registro de dívidas, pagamentos e dinheiro emprestado a outros.',
+            'description' => 'Registo de dívidas, pagamentos e dinheiro emprestado a outros.',
             'audience' => 'user',
             'assignable' => true,
         ],

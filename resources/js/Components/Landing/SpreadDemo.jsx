@@ -51,7 +51,7 @@ export default function SpreadDemo() {
                     <thead>
                         <tr className="text-[14px] text-gray-700 border-b border-brand-900/40">
                             <th scope="col" className="text-left font-medium pb-3 align-bottom">Mês</th>
-                            <th scope="col" className="hidden sm:table-cell text-right font-medium pb-3 pl-3 align-bottom">Desta renda</th>
+                            <th scope="col" className="hidden sm:table-cell text-right font-medium pb-3 pl-3 align-bottom">Deste valor</th>
                             <th scope="col" className="text-right font-medium pb-3 pl-3 align-bottom">Guardar</th>
                             <th scope="col" className="text-right font-medium pb-3 pl-3 align-bottom">Contas fixas</th>
                             <th scope="col" className="text-right font-medium pb-3 pl-3 align-bottom">Fica para gastar</th>

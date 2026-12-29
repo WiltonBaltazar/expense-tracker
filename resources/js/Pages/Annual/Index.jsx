@@ -1,5 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import EmptySplit from '@/Components/EmptySplit';
+import SplitFields from '@/Components/SplitFields';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { Fragment, useState } from 'react';
 import { fmtShort } from '@/lib/money';
 
@@ -23,23 +25,29 @@ function YearLink({ year, enabled, label, d }) {
 }
 
 function Overview({ summary }) {
-    const { year, months, income, expenses, savings, balance, carried, wallet } = summary;
+    const { year, months, income, expenses, buckets, savings, balance, carried, wallet } = summary;
+    const split = usePage().props.auth.split;
+    const parts = [['necessidades', buckets.necessidades?.total ?? 0], ['desejos', buckets.desejos?.total ?? 0], ['economia', savings.total]].map(([key, total], i) => {
+        const share = Math.round((total / income.total) * 100);
+        return { key, share: split[i], label: `${share}% do rendimento`, value: fmtShort(total), note: `O plano atual é ${split[i]}%`, used: split[i] > 0 ? share / split[i] : null };
+    });
     const spentMonths = months.map((m, i) => ({ ...m, spent: expenses.values[i] })).filter(m => m.spent > 0);
     const costliest = spentMonths.reduce((a, b) => (b.spent > (a?.spent ?? 0) ? b : a), null);
     const negative = months.filter((m, i) => income.values[i] > 0 && balance.values[i] < 0).length;
 
     return (
-        <section aria-labelledby="year-title" className="bg-white rounded-xl border border-black/7 shadow-sm p-5 sm:p-6">
+        <section aria-labelledby="year-title" className="bg-white rounded-xl border border-black/7 shadow-sm overflow-hidden">
+            <div className="p-5 sm:p-6">
             <h3 id="year-title" className="text-[20px] leading-snug font-bold text-gray-900 tracking-tight text-balance">
                 {balance.total < 0 ? `Em ${year} gastou ${fmtShort(-balance.total)} a mais do que ganhou` : `Em ${year} ganhou ${fmtShort(balance.total)} a mais do que gastou`}
             </h3>
             <p className="text-[14px] leading-relaxed text-gray-600 mt-1 max-w-[70ch]">
                 {costliest && `${cap(costliest.label)} foi o mês mais caro, com ${fmtShort(costliest.spent)}. `}
                 {carried !== 0 && `Começou o ano com ${fmtShort(carried)} na carteira. `}
-                {negative > 0 && `Os gastos passaram a renda em ${negative} ${negative === 1 ? 'mês' : 'meses'}.`}
+                {negative > 0 && `Os gastos passaram o rendimento em ${negative} ${negative === 1 ? 'mês' : 'meses'}.`}
             </p>
             <dl className="grid grid-cols-1 sm:grid-cols-4 gap-x-8 gap-y-2 mt-4 text-[14px]">
-                {[['Renda', income.total], ['Gastos', expenses.total], ['Guardado na poupança', savings.total], [months.some((m) => m.is_current) ? 'Na carteira agora' : 'Na carteira no fim do ano', wallet.total]].map(([l, v]) => (
+                {[['Rendimento', income.total], ['Gastos', expenses.total], ['Guardado na poupança', savings.total], [months.some((m) => m.is_current) ? 'Na carteira agora' : 'Na carteira no fim do ano', wallet.total]].map(([l, v]) => (
                     <div key={l} className="flex sm:block justify-between gap-3">
                         <dt className="text-gray-600">{l}</dt>
                         <dd className="font-semibold text-gray-900 tabular-nums">{fmtShort(v)}</dd>
@@ -50,6 +58,8 @@ function Overview({ summary }) {
                 <svg aria-hidden="true" width="15" height="15" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
                 Exportar {year} para Excel
             </a>
+            </div>
+            {income.total > 0 && <SplitFields label={`Para onde foi o rendimento de ${year}`} parts={parts} />}
         </section>
     );
 }
@@ -110,10 +120,10 @@ function YearTable({ summary, open, toggle }) {
                     </tr>
                 </thead>
                 <tbody>
-                    {section('income', 'Renda', income, income.rows)}
+                    {section('income', 'Rendimento', income, income.rows)}
                     {groups.map(g => section(g.key, g.label, g, g.rows))}
                     <tr className="border-t border-gray-300 font-semibold text-gray-900"><th scope="row" className={`${head} font-semibold`}>Total de gastos</th>{cells(expenses, { strong: true })}</tr>
-                    <tr className="border-t border-gray-100 font-semibold text-gray-900"><th scope="row" className={`${head} font-semibold`}>Renda menos gastos</th>{cells(balance, { strong: true, signed: true })}</tr>
+                    <tr className="border-t border-gray-100 font-semibold text-gray-900"><th scope="row" className={`${head} font-semibold`}>Rendimento menos gastos</th>{cells(balance, { strong: true, signed: true })}</tr>
                     <tr className="border-t border-gray-100 text-gray-800"><th scope="row" className={`${head} font-medium`}>Guardado na poupança</th>{cells(savings)}</tr>
                     {anyLent && <tr className="border-t border-gray-100 text-gray-800"><th scope="row" className={`${head} font-medium`}>Emprestado, menos devolvido</th>{cells(lent)}</tr>}
                     <tr className="border-t border-gray-300 font-semibold text-gray-900"><th scope="row" className={`${head} font-semibold pb-4`}>Na carteira, no fim do mês</th>{cells(wallet, { strong: true, signed: true })}</tr>
@@ -153,7 +163,7 @@ function MobileYear({ summary, open, toggle }) {
                 </ul>
             </section>
 
-            {[{ id: 'm-expenses', title: 'Gastos do ano', items: groups }, { id: 'm-income', title: 'Renda do ano', items: income.rows }].map(s => s.items.length > 0 && (
+            {[{ id: 'm-expenses', title: 'Gastos do ano', items: groups }, { id: 'm-income', title: 'Rendimento do ano', items: income.rows }].map(s => s.items.length > 0 && (
                 <section key={s.id} aria-labelledby={s.id} className="bg-white rounded-xl border border-black/7 shadow-sm">
                     <h3 id={s.id} className="text-[16px] font-bold text-gray-900 px-5 pt-5 pb-1">{s.title}</h3>
                     <ul className="divide-y divide-gray-100">
@@ -208,11 +218,9 @@ export default function Index({ summary, firstYear, currentYear }) {
             <Head title={`Visão anual ${year}`} />
             <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-8 py-5 pb-10 space-y-4">
                 {empty ? (
-                    <section className="bg-white rounded-xl border border-black/7 shadow-sm px-6 py-12 text-center">
-                        <h3 className="text-[16px] font-bold text-gray-900">Ainda não há registros em {year}</h3>
-                        <p className="text-[14px] text-gray-600 mt-1 mb-5">Registre rendas e despesas, e o ano aparece aqui mês a mês.</p>
-                        <Link href={route('dashboard')} className="btn-primary">Ir para o painel</Link>
-                    </section>
+                    <EmptySplit title={`Ainda não há registos em ${year}`} action={<Link href={route('dashboard')} className="btn-primary">Ir para o painel</Link>}>
+                        Registe rendimentos e despesas, e aqui verá quanto do ano foi para cada parte, mês a mês.
+                    </EmptySplit>
                 ) : (
                     <>
                         <Overview summary={summary} />

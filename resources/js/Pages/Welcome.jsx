@@ -5,6 +5,7 @@ import IncomeSplit, { IncomeField } from '@/Components/Landing/IncomeSplit';
 import SpreadDemo from '@/Components/Landing/SpreadDemo';
 import { focus, gutter, heading, lead, primary } from '@/Components/Landing/styles';
 import { fmtShort } from '@/lib/money';
+import { DEFAULT_SPLIT, readSplitDraft, saveSplitDraft } from '@/lib/splitDraft';
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -15,31 +16,32 @@ const LogoIcon = () => (
 );
 
 const featureLabels = {
-    dashboard:      'Painel financeiro completo',
-    incomes:        'Gestão de rendas',
-    expenses:       'Registro de despesas',
-    goals:          'Metas e objetivos financeiros',
-    savings_wallet: 'Carteira de poupança',
-    debts:          'Dívidas e pagamentos',
+    dashboard:      'Quanto pode gastar por dia',
+    incomes:        'Um pagamento dividido por vários meses',
+    expenses:       'Contas fixas que se repetem sozinhas',
+    goals:          'Metas com valor e prazo',
+    savings_wallet: 'Poupança à parte do que gasta',
+    debts:          'O mês em que acaba de pagar cada dívida',
 };
 
 const details = [
-    ['Contas que se repetem', 'Registre a internet, as propinas ou o aluguel uma vez. Contam de novo com a frequência que escolher.'],
+    ['Contas que se repetem', 'Registe a internet, as propinas ou a renda de casa uma vez. Contam de novo com a frequência que escolher.'],
     ['Limites por categoria', 'Defina um máximo por mês para o que costuma fugir do controle e veja quanto falta para lá chegar.'],
     ['M-Pesa, e-Mola e mKesh', 'Marque cada movimento com a forma de pagamento: carteira móvel, banco ou dinheiro.'],
     ['Metas e poupança', 'Transfira o que guardou para um objetivo e acompanhe quanto falta para o completar.'],
-    ['O ano numa só vista', 'Renda, gastos e poupança de janeiro a dezembro, com os gastos agrupados por tipo.'],
-    ['Ficheiro Excel', 'Descarregue um ano ou todos os seus registros e continue a trabalhar na folha de cálculo.'],
+    ['O ano numa só vista', 'Rendimento, gastos e poupança de janeiro a dezembro, com os gastos agrupados por tipo.'],
+    ['Ficheiro Excel', 'Descarregue um ano ou todos os seus registos e continue a trabalhar na folha de cálculo.'],
 ];
 
 // Example month for the dashboard panels below. The parts add up: 19.500 spent of a 28.000 plan.
-const exampleBuckets = { necessidades: { gasto: 14200 }, desejos: { gasto: 5300 }, economia: { transferido: 7000 } };
+const exampleBuckets = { necessidades: { alocado: 17500, gasto: 14200 }, desejos: { alocado: 10500, gasto: 5300 }, economia: { alocado: 7000, transferido: 7000 } };
+const exampleAllocations = { necessidades: { percentual: 50 }, desejos: { percentual: 30 }, economia: { percentual: 20 } };
 const exampleInsights = {
     verdict: { tone: 'good', title: 'Outubro está dentro do plano', detail: 'Gastou 19.500 MT dos 28.000 MT que tinha para gastar.' },
     base_income: 35000, income: 35000, per_day: 850, days_left: 10, is_current: true,
     comparison_label: 'setembro até dia 22',
     categories: [
-        { category: 'Aluguel', label: 'Aluguel', amount: 9000, pct: 46, previous: 9000, change: 0 },
+        { category: 'Aluguel', label: 'Renda de casa', amount: 9000, pct: 46, previous: 9000, change: 0 },
         { category: 'Mercado', label: 'Mercado', amount: 3900, pct: 20, previous: 4500, change: -600 },
         { category: 'Restaurantes', label: 'Restaurantes', amount: 2800, pct: 14, previous: 1900, change: 900 },
         { category: 'Lazer', label: 'Lazer', amount: 2500, pct: 13, previous: 2500, change: 0 },
@@ -49,7 +51,7 @@ const exampleInsights = {
 
 // Registration always falls back to the free plan, so it is the only one safe to show without data
 const fallbackPlans = [
-    { code: 'gratis', name: 'Gratuito', description: 'Para quem está começando a organizar suas finanças.', price_monthly: 0, duration_months: 1, is_free: true, features: ['dashboard', 'incomes', 'expenses', 'debts'] },
+    { code: 'gratis', name: 'Gratuito', description: 'Para quem está a começar a organizar o dinheiro.', price_monthly: 0, duration_months: 1, is_free: true, features: ['dashboard', 'incomes', 'expenses', 'debts'] },
 ];
 
 /** Plans store features either as a list of keys or as { key: enabled }. */
@@ -80,14 +82,22 @@ function PlanRow({ plan, signedIn }) {
                     <span className="block text-[26px] leading-tight font-bold tracking-[-0.025em] tabular-nums text-gray-900">{fmtShort(plan.is_free ? 0 : plan.price_monthly)}</span>
                     <span className="text-[15px] text-gray-600">{every}</span>
                 </p>
-                {!signedIn && <Link href={route('register', { plan: plan.code })} className={primary}>{plan.is_free ? 'Criar conta' : `Assinar ${plan.name}`}</Link>}
+                {!signedIn && <Link href={route('register', { plan: plan.code })} className={primary}>{plan.is_free ? 'Criar conta' : `Subscrever ${plan.name}`}</Link>}
             </div>
         </li>
     );
 }
 
 export default function Welcome({ auth, plans }) {
-    const [income, setIncome] = useState(20000);
+    const [income, setIncome] = useState(() => readSplitDraft()?.income ?? 20000);
+    const [split, setSplit] = useState(() => readSplitDraft()?.split ?? DEFAULT_SPLIT);
+    // Saved only once the visitor changes something, so sign-up never shows an example as their choice
+    const change = (next) => {
+        const draft = { income, split, ...next };
+        setIncome(draft.income);
+        setSplit(draft.split);
+        if (!auth.user) saveSplitDraft(draft);
+    };
     const displayPlans = plans && plans.length > 0 ? plans : fallbackPlans;
     const createLabel = displayPlans.some((p) => p.is_free) ? 'Criar conta grátis' : 'Criar conta';
     const start = auth.user ? { href: route('dashboard'), label: 'Abrir o painel' } : { href: route('register'), label: createLabel };
@@ -96,7 +106,7 @@ export default function Welcome({ auth, plans }) {
     return (
         <>
             <Head title="FinTrack: orçamento pessoal em Meticais">
-                <meta name="description" content="Divida cada renda em necessidades, desejos e economia, saiba quanto pode gastar por dia e quando acaba de pagar as suas dívidas. Orçamento pessoal em Meticais." />
+                <meta name="description" content="Divida cada rendimento em necessidades, desejos e poupança, saiba quanto pode gastar por dia e quando acaba de pagar as suas dívidas. Orçamento pessoal em Meticais." />
             </Head>
 
             <div className="min-h-screen bg-white font-sans text-gray-900 antialiased selection:bg-brand-200 selection:text-brand-950">
@@ -118,23 +128,24 @@ export default function Welcome({ auth, plans }) {
                     <section id="inicio">
                         <div className={`${gutter} pt-6 sm:pt-10 pb-9 grid grid-cols-1 gap-x-16 gap-y-7 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-end`}>
                             <div>
-                                <h1 className="text-[2.5rem] sm:text-[3.5rem] xl:text-[4rem] leading-[1.03] font-bold tracking-[-0.032em] text-balance">Cada renda, dividida antes de ser gasta</h1>
+                                <h1 className="text-[2.5rem] sm:text-[3.5rem] xl:text-[4rem] leading-[1.03] font-bold tracking-[-0.032em] text-balance">Cada rendimento, dividido antes de ser gasto</h1>
                                 <p className={`${lead} mt-4 max-w-[56ch]`}>Escreva quanto recebe e arraste as divisões. O FinTrack acompanha cada parte ao longo do mês e mostra quando sai do plano.</p>
                                 <a href="#varios-meses" className={`inline-flex items-center min-h-[44px] mt-1 text-[16px] font-semibold text-brand-800 underline underline-offset-4 decoration-brand-300 hover:decoration-brand-800 rounded ${focus}`}>Não recebe todos os meses? Divida um pagamento por vários</a>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-1 gap-3 sm:items-end">
-                                <IncomeField value={income} onChange={setIncome} />
-                                <Link id="criar-conta" href={start.href} className={`${primary} !min-h-[56px]`}>{start.label}</Link>
+                                <IncomeField value={income} onChange={(value) => change({ income: value })} />
+                                <Link id="criar-conta" href={start.href} className={`${primary} !min-h-[56px]`}>{auth.user ? start.label : `${createLabel} com esta divisão`}</Link>
+                                {!auth.user && <p className="text-[14px] text-gray-600 sm:col-span-2 lg:col-span-1">Não pedimos cartão. Pode mudar a divisão quando quiser.</p>}
                             </div>
                         </div>
-                        <IncomeSplit income={income} />
+                        <IncomeSplit income={income} split={split} onSplit={(value) => change({ split: value })} />
                     </section>
 
                     <section id="como-funciona" className={`${gutter} py-20 sm:py-32 scroll-mt-4`}>
                         <h2 className={`${heading} max-w-[18ch]`}>Abra o painel e saiba como vai o mês</h2>
                         <p className={`${lead} mt-4 max-w-[60ch]`}>Primeiro a resposta, depois os números. O painel diz se está dentro do plano e quanto ainda pode gastar por dia sem mexer na poupança.</p>
                         <p className="text-[15px] text-gray-600 mt-3">Os valores dos painéis abaixo são um exemplo.</p>
-                        <div className="mt-10 sm:mt-14"><MonthVerdict insights={exampleInsights} bucketStatus={exampleBuckets} /></div>
+                        <div className="mt-10 sm:mt-14"><MonthVerdict insights={exampleInsights} bucketStatus={exampleBuckets} allocations={exampleAllocations} /></div>
                         <div className="mt-6 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center">
                             <CategoryBreakdown insights={exampleInsights} canOpen={false} />
                             <div>
@@ -153,8 +164,8 @@ export default function Welcome({ auth, plans }) {
                     <section id="dividas" className={`${gutter} pt-20 sm:pt-32 grid gap-x-16 gap-y-10 lg:grid-cols-2 lg:items-start`}>
                         <div>
                             <h2 className={`${heading} max-w-[16ch]`}>Saiba quando acaba de pagar o que deve</h2>
-                            <p className={`${lead} mt-4 max-w-[48ch]`}>Registre a dívida e diga quanto pode pagar por mês. O FinTrack mostra o mês em que acaba, e quanto precisa de pagar se quiser acabar antes.</p>
-                            <p className={`${lead} mt-4 max-w-[48ch]`}>Num mês pode pagar mais, noutro menos. Cada pagamento baixa a dívida e sai da renda que escolher, por isso o painel mostra sempre o que sobra de verdade.</p>
+                            <p className={`${lead} mt-4 max-w-[48ch]`}>Registe a dívida e diga quanto pode pagar por mês. O FinTrack mostra o mês em que acaba, e quanto precisa de pagar se quiser acabar antes.</p>
+                            <p className={`${lead} mt-4 max-w-[48ch]`}>Num mês pode pagar mais, noutro menos. Cada pagamento baixa a dívida e sai do rendimento que escolher, por isso o painel mostra sempre o que sobra de verdade.</p>
                         </div>
                         <DebtDemo />
                     </section>
@@ -173,7 +184,7 @@ export default function Welcome({ auth, plans }) {
 
                     <section id="planos" className={`${gutter} pb-20 sm:pb-32 scroll-mt-10`}>
                         <h2 className={heading}>Planos</h2>
-                        <p className={`${lead} mt-3 mb-10`}>Preços em Meticais. Não pedimos cartão para criar a conta.</p>
+                        <p className={`${lead} mt-3 mb-10`}>Preços em Meticais.</p>
                         <ul>{displayPlans.map((plan) => <PlanRow key={plan.code} plan={plan} signedIn={Boolean(auth.user)} />)}</ul>
                     </section>
                 </main>
@@ -181,7 +192,7 @@ export default function Welcome({ auth, plans }) {
                 {/* Closes on the same 50/30/20 fields the page opened with */}
                 <footer className="grid lg:grid-cols-[50fr_30fr_20fr]">
                     <div className="bg-brand-800 text-white py-14 lg:py-20 px-5 sm:px-8 lg:pl-[max(1.25rem,calc((100vw-80rem)/2))] lg:pr-10">
-                        <h2 className="text-[2rem] sm:text-[2.75rem] leading-[1.08] font-bold tracking-[-0.03em] text-balance">Comece pela renda deste mês</h2>
+                        <h2 className="text-[2rem] sm:text-[2.75rem] leading-[1.08] font-bold tracking-[-0.03em] text-balance">Comece pelo rendimento deste mês</h2>
                         <Link href={start.href} className="mt-8 inline-flex items-center justify-center min-h-[52px] px-6 rounded-lg bg-white text-brand-900 text-[16px] font-semibold hover:bg-brand-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{start.label}</Link>
                     </div>
                     <nav aria-label="Rodapé" className="bg-brand-300 text-brand-950 px-5 sm:px-8 lg:px-7 py-8 lg:py-20 flex flex-wrap gap-x-7 lg:flex-col lg:gap-1">

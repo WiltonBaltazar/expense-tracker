@@ -6,7 +6,7 @@
             "categories": [
                 {
                     "value": "Aluguel",
-                    "label": "Aluguel"
+                    "label": "Renda de casa"
                 },
                 {
                     "value": "Moradia",
@@ -305,7 +305,7 @@
         },
         {
             "value": "renda_passiva",
-            "label": "Renda Passiva",
+            "label": "Rendimento passivo",
             "one_off": false
         },
         {

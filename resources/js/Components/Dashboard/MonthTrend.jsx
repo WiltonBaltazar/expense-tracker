@@ -12,7 +12,7 @@ export default function MonthTrend({ insights, month }) {
     const average = complete.length ? complete.reduce((s, t) => s + t.income - t.spent, 0) / complete.length : 0;
 
     const summary = complete.length < 2
-        ? 'Com mais meses registrados, verá aqui se está a gastar menos do que ganha.'
+        ? 'Com mais meses registados, verá aqui se está a gastar menos do que ganha.'
         : short > 0
             ? `Gastou mais do que ganhou em ${short} dos ${complete.length} meses anteriores.`
             : `Nos meses anteriores sobraram, em média, ${fmtShort(average)} por mês.`;
@@ -26,9 +26,9 @@ export default function MonthTrend({ insights, month }) {
             <p className="text-[13.5px] text-gray-600 mt-0.5">{summary}</p>
 
             {hasHistory && <><div className="flex flex-wrap gap-x-4 gap-y-1 mt-4 text-[12.5px] text-gray-600">
-                <span className="flex items-center gap-1.5"><span aria-hidden="true" className="w-2.5 h-2.5 rounded-sm bg-gray-300" />Renda</span>
+                <span className="flex items-center gap-1.5"><span aria-hidden="true" className="w-2.5 h-2.5 rounded-sm bg-gray-300" />Rendimento</span>
                 <span className="flex items-center gap-1.5"><span aria-hidden="true" className="w-2.5 h-2.5 rounded-sm bg-brand-600" />Gasto</span>
-                <span className="flex items-center gap-1.5"><span aria-hidden="true" className="w-2.5 h-2.5 rounded-sm bg-red-500" />Gasto acima da renda</span>
+                <span className="flex items-center gap-1.5"><span aria-hidden="true" className="w-2.5 h-2.5 rounded-sm bg-red-500" />Gasto acima do rendimento</span>
             </div>
 
             <ul className="flex gap-1 mt-4 -mx-1 flex-1 min-h-[220px]">
@@ -38,8 +38,8 @@ export default function MonthTrend({ insights, month }) {
                     return (
                         <li key={t.month} className="flex-1 min-w-0 max-w-[96px]">
                             <Link href={route('dashboard', { month: t.month })} aria-current={active ? 'true' : undefined}
-                                aria-label={`${t.label}: renda ${fmtShort(t.income)}, gasto ${fmtShort(t.spent)}, saldo ${fmtShort(balance)}`}
-                                title={`Renda ${fmtShort(t.income)} · Gasto ${fmtShort(t.spent)}`}
+                                aria-label={`${t.label}: rendimento ${fmtShort(t.income)}, gasto ${fmtShort(t.spent)}, saldo ${fmtShort(balance)}`}
+                                title={`Rendimento ${fmtShort(t.income)} · Gasto ${fmtShort(t.spent)}`}
                                 className={`h-full flex flex-col rounded-lg px-1 pt-2 pb-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700 ${active ? 'bg-gray-100' : 'hover:bg-gray-50'}`}>
                                 <span className="flex-1 flex items-end justify-center gap-1">
                                     <span className="w-[34%] max-w-[18px] rounded-t bg-gray-300" style={{ height: `${(t.income / max) * 100}%` }} />

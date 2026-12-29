@@ -80,7 +80,7 @@ class DebtTest extends TestCase
         $this->pay($debt, 0)->assertSessionHasErrors('amount');
         $this->assertSame(0, $this->user->expenses()->count());
 
-        $this->pay($debt, 25000)->assertSessionHas('success', 'Pagamento registrado. Esta dívida está paga.');
+        $this->pay($debt, 25000)->assertSessionHas('success', 'Pagamento registado. Esta dívida está paga.');
         $this->pay($debt, 1)->assertSessionHasErrors('amount');
     }
 

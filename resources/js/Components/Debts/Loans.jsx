@@ -46,7 +46,7 @@ export function LoanForm({ loan, balance, onClose }) {
                         <FieldError id="loan-due-error">{errors.due_at}</FieldError>
                     </div>
                 </div>
-                <button type="submit" disabled={processing} className={`${filled} w-full`}>{processing ? 'Salvando...' : loan ? 'Salvar alterações' : 'Registrar empréstimo'}</button>
+                <button type="submit" disabled={processing} className={`${filled} w-full`}>{processing ? 'A guardar...' : loan ? 'Guardar alterações' : 'Registar empréstimo'}</button>
                 <p className="text-[13px] text-gray-600">O valor sai da carteira, mas não conta como despesa.</p>
             </form>
         </Sheet>
@@ -67,7 +67,7 @@ function RepaymentForm({ loan, onClose }) {
                 <div>
                     <label htmlFor="repay-amount" className={label}>Quanto recebeu (MT)</label>
                     <input id="repay-amount" type="number" inputMode="decimal" min="0.01" max={loan.remaining} step="0.01" required value={data.amount} onChange={(e) => setData('amount', e.target.value)} aria-describedby="repay-amount-hint repay-amount-error" className={`${field} !text-[20px] font-semibold tabular-nums`} />
-                    <p id="repay-amount-hint" className="text-[13px] text-gray-600 mt-1">Faltam {money(loan.remaining)}. Pode registrar só uma parte.</p>
+                    <p id="repay-amount-hint" className="text-[13px] text-gray-600 mt-1">Faltam {money(loan.remaining)}. Pode registar só uma parte.</p>
                     <FieldError id="repay-amount-error">{errors.amount}</FieldError>
                 </div>
                 <div>
@@ -75,8 +75,8 @@ function RepaymentForm({ loan, onClose }) {
                     <input id="repay-date" type="date" required min={loan.lent_at} max={today()} value={data.received_at} onChange={(e) => setData('received_at', e.target.value)} aria-describedby="repay-date-error" className={field} />
                     <FieldError id="repay-date-error">{errors.received_at}</FieldError>
                 </div>
-                <button type="submit" disabled={processing} className={`${filled} w-full`}>{processing ? 'Salvando...' : 'Registrar devolução'}</button>
-                <p className="text-[13px] text-gray-600">O valor volta à carteira, mas não conta como renda.</p>
+                <button type="submit" disabled={processing} className={`${filled} w-full`}>{processing ? 'A guardar...' : 'Registar devolução'}</button>
+                <p className="text-[13px] text-gray-600">O valor volta à carteira, mas não conta como rendimento.</p>
             </form>
         </Sheet>
     );
@@ -112,7 +112,7 @@ function LoanItem({ loan, onRepay, onEdit }) {
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-1 w-full sm:w-auto">
-                    {!settled && <button type="button" onClick={onRepay} aria-label={`Registrar devolução de ${loan.name}`} className={`${tinted} w-full sm:w-auto sm:mr-2`}>Registrar devolução</button>}
+                    {!settled && <button type="button" onClick={onRepay} aria-label={`Registar devolução de ${loan.name}`} className={`${tinted} w-full sm:w-auto sm:mr-2`}>Registar devolução</button>}
                     <button type="button" onClick={onEdit} aria-label={`Editar empréstimo a ${loan.name}`} className={`${quiet} text-brand-800`}>Editar</button>
                     <button type="button" onClick={remove} aria-label={`Apagar empréstimo a ${loan.name}`} className={`${quiet} text-red-700`}>Apagar</button>
                 </div>
@@ -153,7 +153,7 @@ export default function Loans({ loans, balance }) {
                 <div className="min-w-0">
                     <h3 id="loans-title" className="text-[17px] font-bold text-gray-900">Dinheiro que emprestou</h3>
                     <p className="text-[14px] text-gray-600 mt-0.5 tabular-nums">
-                        {loans.length === 0 ? 'Registre quem lhe deve e o que já devolveu.' : owed > 0 ? `Tem ${money(owed)} a receber.` : 'Já recebeu tudo de volta.'}
+                        {loans.length === 0 ? 'Registe quem lhe deve e o que já devolveu.' : owed > 0 ? `Tem ${money(owed)} a receber.` : 'Já recebeu tudo de volta.'}
                     </p>
                 </div>
                 <button type="button" onClick={() => show({ type: 'loan' })} className={tinted}>Emprestar dinheiro</button>

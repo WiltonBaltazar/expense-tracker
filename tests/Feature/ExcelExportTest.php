@@ -94,9 +94,9 @@ class ExcelExportTest extends TestCase
 
         $book = $this->open('/ajustes/dados/excel');
 
-        $this->assertSame(['Ano 2026', 'Ano 2025', 'Rendas', 'Despesas', 'Poupança'], $book->getSheetNames());
-        $this->assertSame(3, $book->getSheetByName('Rendas')->getHighestRow());
-        $this->assertSame(2, $this->open('/anual/2026/excel')->getSheetByName('Rendas')->getHighestRow());
+        $this->assertSame(['Ano 2026', 'Ano 2025', 'Rendimentos', 'Despesas', 'Poupança'], $book->getSheetNames());
+        $this->assertSame(3, $book->getSheetByName('Rendimentos')->getHighestRow());
+        $this->assertSame(2, $this->open('/anual/2026/excel')->getSheetByName('Rendimentos')->getHighestRow());
     }
 
     public function test_unknown_years_guests_and_empty_accounts(): void

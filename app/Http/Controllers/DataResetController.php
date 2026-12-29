@@ -30,6 +30,6 @@ class DataResetController extends Controller
             $user->incomes()->delete();
         });
 
-        return redirect()->route('settings.edit')->with('success', 'Todos os seus registros foram apagados.');
+        return redirect()->route('settings.edit')->with('success', 'Todos os seus registos foram apagados.');
     }
 }

@@ -28,7 +28,7 @@ class MissingIncomeController extends Controller
 
         $this->missing->register($request->user(), $data['source'], $data['frequency'], $data['entries']);
 
-        return redirect()->back()->with('success', $data['entries'] === [] ? 'Certo, estes meses ficam sem esta renda.' : 'Rendas registradas. A carteira foi atualizada.');
+        return redirect()->back()->with('success', $data['entries'] === [] ? 'Certo, estes meses ficam sem este rendimento.' : 'Rendimentos registados. A carteira foi atualizada.');
     }
 
     public function stop(Request $request)
@@ -37,6 +37,6 @@ class MissingIncomeController extends Controller
 
         $this->missing->stop($request->user(), $data['source'], $data['frequency']);
 
-        return redirect()->back()->with('success', 'Esta renda deixou de contar para os próximos meses.');
+        return redirect()->back()->with('success', 'Este rendimento deixou de contar para os próximos meses.');
     }
 }

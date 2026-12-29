@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { getStaggerMotionProps, staggerItem } from '@/lib/motion';
 import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
 
-const inputCls = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100';
+const inputCls = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-brand-300 focus:ring-2 focus:ring-brand-100';
 const number = (value) => Number(value || 0).toLocaleString('pt-BR');
 const money = (value) => Number(value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -57,17 +57,17 @@ function PlanFormFields({ form, featureCatalog, durationOptions, toggleFeature }
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <label className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700">
-                    <input type="checkbox" checked={form.data.is_active} onChange={(e) => form.setData('is_active', e.target.checked)} className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                    <input type="checkbox" checked={form.data.is_active} onChange={(e) => form.setData('is_active', e.target.checked)} className="rounded border-slate-300 text-brand-800 focus:ring-brand-900" />
                     Plano ativo
                 </label>
                 <label className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700">
-                    <input type="checkbox" checked={form.data.is_free} onChange={(e) => form.setData('is_free', e.target.checked)} className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                    <input type="checkbox" checked={form.data.is_free} onChange={(e) => form.setData('is_free', e.target.checked)} className="rounded border-slate-300 text-brand-800 focus:ring-brand-900" />
                     Plano gratuito
                 </label>
             </div>
 
             <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Funcionalidades permitidas (utilizador)</p>
+                <p className="mb-2 text-xs font-semibold text-slate-600">Funcionalidades permitidas (utilizador)</p>
                 <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                     {featureCatalog.map((feature) => (
                         <label key={feature.key} className="inline-flex items-start gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700">
@@ -75,7 +75,7 @@ function PlanFormFields({ form, featureCatalog, durationOptions, toggleFeature }
                                 type="checkbox"
                                 checked={form.data.selected_features.includes(feature.key)}
                                 onChange={() => toggleFeature(form, feature.key)}
-                                className="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                                className="mt-0.5 rounded border-slate-300 text-brand-800 focus:ring-brand-900"
                             />
                             <span>
                                 <span className="block font-medium text-slate-800">{feature.label}</span>
@@ -197,11 +197,11 @@ export default function Plans({ adminDomain, generatedAt, featureCatalog, durati
     };
 
     return (
-        <AdminLayout title="Planos" subtitle="Gestão de planos e subscrições (duração em meses)" adminDomain={adminDomain}>
-            <Head title="Admin Plans" />
+        <AdminLayout title="Planos" subtitle="Preço, duração e funcionalidades de cada plano" adminDomain={adminDomain}>
+            <Head title="Planos" />
 
             <motion.div {...stagger} className="space-y-5">
-                <motion.section variants={staggerItem} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <motion.section variants={staggerItem} className="rounded-xl border border-black/7 bg-white p-5 shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <p className="text-sm font-semibold text-slate-900">Lista de Planos</p>
@@ -218,7 +218,7 @@ export default function Plans({ adminDomain, generatedAt, featureCatalog, durati
                             <button
                                 type="button"
                                 onClick={() => setShowCreateModal(true)}
-                                className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500"
+                                className="rounded-lg bg-brand-800 px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-900"
                             >
                                 Novo Plano
                             </button>
@@ -226,11 +226,11 @@ export default function Plans({ adminDomain, generatedAt, featureCatalog, durati
                     </div>
                 </motion.section>
 
-                <motion.section variants={staggerItem} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <motion.section variants={staggerItem} className="rounded-xl border border-black/7 bg-white p-5 shadow-sm">
                     <div className="overflow-x-auto">
                         <table className="min-w-full text-left text-sm">
                             <thead>
-                                <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
+                                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600">
                                     <th className="py-2">Plano</th>
                                     <th className="py-2">Preço/mês</th>
                                     <th className="py-2">Duração (meses)</th>
@@ -262,7 +262,7 @@ export default function Plans({ adminDomain, generatedAt, featureCatalog, durati
                                                 <button
                                                     type="button"
                                                     onClick={() => openEditModal(plan)}
-                                                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700"
+                                                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-brand-300 hover:text-brand-800"
                                                 >
                                                     Editar
                                                 </button>
@@ -281,7 +281,7 @@ export default function Plans({ adminDomain, generatedAt, featureCatalog, durati
             </motion.div>
 
             <Modal show={showCreateModal} onClose={() => setShowCreateModal(false)} maxWidth="2xl">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm">
                     <div className="mb-4 flex items-center justify-between">
                         <p className="text-sm font-semibold text-slate-900">Criar Plano</p>
                         <button type="button" onClick={() => setShowCreateModal(false)} className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-100">Fechar</button>
@@ -295,14 +295,14 @@ export default function Plans({ adminDomain, generatedAt, featureCatalog, durati
                         />
                         <div className="flex justify-end gap-2">
                             <button type="button" onClick={() => setShowCreateModal(false)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100">Cancelar</button>
-                            <button type="submit" disabled={createPlanForm.processing} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60">{createPlanForm.processing ? 'A criar...' : 'Criar Plano'}</button>
+                            <button type="submit" disabled={createPlanForm.processing} className="rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-900 disabled:opacity-60">{createPlanForm.processing ? 'A criar...' : 'Criar Plano'}</button>
                         </div>
                     </form>
                 </div>
             </Modal>
 
             <Modal show={Boolean(editingPlan)} onClose={closeEditModal} maxWidth="2xl">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm">
                     <div className="mb-4 flex items-center justify-between">
                         <p className="text-sm font-semibold text-slate-900">Editar Plano {editingPlan ? `• ${editingPlan.name}` : ''}</p>
                         <button type="button" onClick={closeEditModal} className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-100">Fechar</button>
@@ -316,14 +316,14 @@ export default function Plans({ adminDomain, generatedAt, featureCatalog, durati
                         />
                         <div className="flex justify-end gap-2">
                             <button type="button" onClick={closeEditModal} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100">Cancelar</button>
-                            <button type="submit" disabled={editForm.processing} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60">{editForm.processing ? 'A guardar...' : 'Guardar'}</button>
+                            <button type="submit" disabled={editForm.processing} className="rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-900 disabled:opacity-60">{editForm.processing ? 'A guardar...' : 'Guardar'}</button>
                         </div>
                     </form>
                 </div>
             </Modal>
 
             <Modal show={showAssignModal} onClose={() => setShowAssignModal(false)} maxWidth="xl">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm">
                     <div className="mb-4 flex items-center justify-between">
                         <p className="text-sm font-semibold text-slate-900">Atribuir Subscrição</p>
                         <button type="button" onClick={() => setShowAssignModal(false)} className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-100">Fechar</button>

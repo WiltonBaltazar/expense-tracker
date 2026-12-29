@@ -24,7 +24,7 @@ export default function CategoryBreakdown({ insights, month, canOpen }) {
             <p className="text-[13px] text-gray-500 mt-0.5 mb-3">Comparado com {comparison}</p>
 
             {categories.length === 0 ? (
-                <p className="text-[13.5px] text-gray-600 py-6">Quando registrar despesas, verá aqui quais categorias levam mais dinheiro.</p>
+                <p className="text-[13.5px] text-gray-600 py-6">Quando registar despesas, verá aqui quais categorias levam mais dinheiro.</p>
             ) : (
                 <ul className="-mx-2">
                     {shown.map(c => {

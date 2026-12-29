@@ -41,11 +41,11 @@ function ReviewForm({ group, onClose }) {
                 </ul>
                 <FieldError id="missing-error">{Object.values(errors)[0]}</FieldError>
                 <button type="submit" disabled={processing} className={`${filled} w-full`}>
-                    {processing ? 'Salvando...' : chosen.length === 0 ? 'Não recebi em nenhum destes meses' : `Registrar ${money(total)}`}
+                    {processing ? 'A guardar...' : chosen.length === 0 ? 'Não recebi em nenhum destes meses' : `Registar ${money(total)}`}
                 </button>
                 <div className="border-t border-gray-100 pt-3">
-                    <p className="text-[13px] text-gray-600">Já não tem esta renda? Nenhum destes meses será registrado e ela deixa de contar no seu plano.</p>
-                    <button type="button" disabled={processing} onClick={() => router.post(route('incomes.missing.stop'), ids, options)} className={`${quiet} -ml-2 text-red-700`}>Já não recebo esta renda</button>
+                    <p className="text-[13px] text-gray-600">Já não tem este rendimento? Nenhum destes meses será registado e ele deixa de contar no seu plano.</p>
+                    <button type="button" disabled={processing} onClick={() => router.post(route('incomes.missing.stop'), ids, options)} className={`${quiet} -ml-2 text-red-700`}>Já não recebo este rendimento</button>
                 </div>
             </form>
         </Sheet>
@@ -63,8 +63,8 @@ export default function MissingIncomes({ groups }) {
             {groups.length > 0 && (
                 <section aria-labelledby="missing-title" className={`${card} mb-4`}>
                     <div className="px-5 sm:px-6 pt-5 pb-4">
-                        <h3 id="missing-title" className="text-[17px] font-bold text-gray-900">Há rendas por registrar</h3>
-                        <p className="text-[14px] text-gray-600 mt-0.5 max-w-[70ch]">As contas fixas repetem-se sozinhas, mas a renda só conta depois de registrada. Sem estes meses, a carteira mostra menos do que tem.</p>
+                        <h3 id="missing-title" className="text-[17px] font-bold text-gray-900">Há rendimentos por registar</h3>
+                        <p className="text-[14px] text-gray-600 mt-0.5 max-w-[70ch]">As contas fixas repetem-se sozinhas, mas o rendimento só conta depois de registado. Sem estes meses, a carteira mostra menos do que tem.</p>
                     </div>
                     <ul>
                         {groups.map((g) => {
@@ -75,7 +75,7 @@ export default function MissingIncomes({ groups }) {
                                         <p className="text-[15px] font-bold text-gray-900">{sourceName(g)}</p>
                                         <p className="text-[14px] text-gray-600">{months.length === 1 ? `Falta ${monthLabel(months[0])}` : `Faltam ${months.length} meses, de ${monthLabel(months[0])} a ${monthLabel(months.at(-1))}`}</p>
                                     </div>
-                                    <button type="button" onClick={() => { setGroup(g); setVisible(true); }} aria-label={`Rever ${sourceName(g)}`} className={`${tinted} w-full sm:w-auto`}>Rever e registrar</button>
+                                    <button type="button" onClick={() => { setGroup(g); setVisible(true); }} aria-label={`Rever ${sourceName(g)}`} className={`${tinted} w-full sm:w-auto`}>Rever e registar</button>
                                 </li>
                             );
                         })}

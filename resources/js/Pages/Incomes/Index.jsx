@@ -5,6 +5,7 @@ import FlashToast from '@/Components/FlashToast';
 import MissingIncomes from '@/Components/Wallet/MissingIncomes';
 import WalletCard from '@/Components/Wallet/WalletCard';
 import { today } from '@/Components/Debts/ui';
+import EmptySplit from '@/Components/EmptySplit';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
@@ -62,7 +63,7 @@ function IncomeForm({ onClose, income = null, topUp = false, currentMonth }) {
     return (
         <div className="bg-white rounded-2xl p-6">
             <div className="flex items-center justify-between mb-5">
-                <h3 className="text-[16px] font-bold text-gray-900">{income ? 'Editar Renda' : topUp ? 'Adicionar dinheiro à carteira' : 'Nova Renda'}</h3>
+                <h3 className="text-[16px] font-bold text-gray-900">{income ? 'Editar rendimento' : topUp ? 'Adicionar dinheiro à carteira' : 'Novo rendimento'}</h3>
                 <button onClick={onClose} className="text-gray-300 hover:text-gray-500 transition-colors p-1 rounded">
                     <svg width="16" height="16" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
@@ -70,41 +71,41 @@ function IncomeForm({ onClose, income = null, topUp = false, currentMonth }) {
             <form onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Fonte</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Fonte</label>
                         <select value={data.source} onChange={e => setData(d => ({ ...d, source: e.target.value, frequency: frequencyForSource(e.target.value, d.frequency) }))} className={inputCls}>
                             {Object.entries(SOURCE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
                         {errors.source && <p className="text-[11px] text-red-500 mt-1">{errors.source}</p>}
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Valor (MT)</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Valor (MT)</label>
                         <input type="number" step="0.01" value={data.amount} onChange={e => setData('amount', e.target.value)} className={inputCls} placeholder="0.00" />
                         {errors.amount && <p className="text-[11px] text-red-500 mt-1">{errors.amount}</p>}
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Frequência</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Frequência</label>
                         <select value={data.frequency} onChange={e => setData('frequency', e.target.value)} className={inputCls}>
                             {Object.entries(FREQ_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Data de Recebimento</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Data de Recebimento</label>
                         <input type="date" value={data.received_at} onChange={e => setData('received_at', e.target.value)} className={inputCls} />
                         {errors.received_at && <p className="text-[11px] text-red-500 mt-1">{errors.received_at}</p>}
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Descrição</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Descrição</label>
                         <input type="text" value={data.description} onChange={e => setData('description', e.target.value)} className={inputCls} placeholder="Opcional" />
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Forma de Recebimento</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Forma de Recebimento</label>
                         <select value={data.payment_method} onChange={e => setData('payment_method', e.target.value)} className={inputCls}>
                             <option value="">— Opcional —</option>
                             {Object.entries(PAYMENT_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
                     </div>
                     <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Notas</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Notas</label>
                         <textarea value={data.notes} onChange={e => setData('notes', e.target.value)} className={inputCls + ' resize-none'} rows={2} placeholder="Observações opcionais..." />
                         {errors.notes && <p className="text-[11px] text-red-500 mt-1">{errors.notes}</p>}
                     </div>
@@ -116,7 +117,7 @@ function IncomeForm({ onClose, income = null, topUp = false, currentMonth }) {
                     </button>
                     <button type="submit" disabled={processing} className="btn-primary text-[13px] inline-flex items-center gap-1.5">
                         <svg width="12" height="12" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                        {processing ? 'Salvando...' : 'Salvar'}
+                        {processing ? 'A guardar...' : 'Guardar'}
                     </button>
                 </div>
             </form>
@@ -201,7 +202,7 @@ function IncomeRow({ income, onEdit, onDelete }) {
                     className="p-2.5 rounded-lg text-[#00B679] hover:bg-[#00B679]/8 transition-colors active:scale-95">
                     <svg width="15" height="15" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
                 </button>
-                <button onClick={() => onDelete(income.id)} title="Excluir"
+                <button onClick={() => onDelete(income.id)} title="Eliminar"
                     className="p-2.5 rounded-lg text-red-400 hover:bg-red-50 transition-colors active:scale-95">
                     <svg width="15" height="15" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
                 </button>
@@ -223,7 +224,7 @@ function FilterBar({ search, onSearch, source, onSource, payment, onPayment, onC
                     type="text"
                     value={search}
                     onChange={e => onSearch(e.target.value)}
-                    placeholder="Pesquisar rendas..."
+                    placeholder="Pesquisar rendimentos..."
                     className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-black/10 bg-gray-50 text-[13px] text-gray-900 outline-none focus:border-[#00B679]/50 focus:ring-2 focus:ring-[#00B679]/10 focus:bg-white transition-colors"
                 />
             </div>
@@ -259,7 +260,7 @@ export default function Index({ incomes, monthTotal, wallet, missingIncomes, cur
     const [filterPayment, setFilterPayment] = useState('');
 
     function handleDelete(id) {
-        if (confirm('Remover esta renda?')) destroy(route('incomes.destroy', id));
+        if (confirm('Remover este rendimento?')) destroy(route('incomes.destroy', id));
     }
     function handleEdit(income) { setEditingIncome(income); setShowForm(false); }
     function openNew() { setTopUp(false); setEditingIncome(null); setShowForm(true); }
@@ -279,19 +280,19 @@ export default function Index({ incomes, monthTotal, wallet, missingIncomes, cur
     return (
         <AuthenticatedLayout
             header={
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between flex-wrap gap-3">
                     <div>
-                        <h2 className="text-[17px] font-bold text-gray-900 tracking-tight">Rendas</h2>
+                        <h2 className="text-[17px] font-bold text-gray-900 tracking-tight">Rendimentos</h2>
                         <MonthSelector currentMonth={currentMonth} routeName="incomes.index" className="mt-0.5" />
                     </div>
                     <button onClick={openNew} className="btn-primary text-[13px] inline-flex items-center gap-1.5">
                         <svg width="13" height="13" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
-                        Nova Renda
+                        Novo rendimento
                     </button>
                 </div>
             }
         >
-            <Head title="Rendas" />
+            <Head title="Rendimentos" />
             <FlashToast />
 
             <motion.div
@@ -363,19 +364,15 @@ export default function Index({ incomes, monthTotal, wallet, missingIncomes, cur
                         ))}
                     </motion.div>
                 ) : incomes.length === 0 ? (
-                    <motion.div variants={staggerItem} className="bg-white rounded-xl border border-black/7 shadow-sm px-6 py-14 text-center">
-                        <div className="w-12 h-12 rounded-xl bg-[#00B679]/8 flex items-center justify-center mx-auto mb-4">
-                            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="#00B679">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                        <p className="text-[14px] font-medium text-gray-600 mb-1">Nenhuma renda registrada neste mês</p>
-                        <p className="text-[12.5px] text-gray-400 mb-5">Adicione suas rendas para acompanhar o histórico</p>
-                        <button onClick={openNew} className="btn-primary text-[13px]">Adicionar renda</button>
+                    <motion.div variants={staggerItem}>
+                        <EmptySplit title="Nenhum rendimento registado neste mês"
+                            action={<button type="button" onClick={openNew} className="btn-primary">Registar rendimento</button>}>
+                            Quando registar um, o FinTrack divide-o assim e diz quanto pode gastar em cada parte.
+                        </EmptySplit>
                     </motion.div>
                 ) : (
                     <div className="bg-white rounded-xl border border-black/7 shadow-sm px-6 py-10 text-center">
-                        <p className="text-[13.5px] font-medium text-gray-500 mb-1">Nenhuma renda encontrada</p>
+                        <p className="text-[13.5px] font-medium text-gray-500 mb-1">Nenhum rendimento encontrado</p>
                         <p className="text-[12px] text-gray-400">Tente ajustar os filtros</p>
                     </div>
                 )}

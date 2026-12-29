@@ -121,13 +121,13 @@ class ExcelExportService
         };
 
         $zeros = array_fill(0, 12, 0);
-        $income = $section('Renda', $summary['income']['rows']);
+        $income = $section('Rendimento', $summary['income']['rows']);
         $groups = array_map(fn ($group) => $section($group['label'], $group['rows']), $summary['groups']);
         $expenses = $total('Total de gastos', fn ($c) => $groups === [] ? '=0' : '='.implode('+', array_map(fn ($r) => $c.$r, $groups)));
         $needs = $line('dos quais Necessidades', $summary['buckets']['necessidades']['values'] ?? $zeros);
         $wants = $line('dos quais Desejos', $summary['buckets']['desejos']['values'] ?? $zeros);
         $row++;
-        $balance = $total('Renda menos gastos', fn ($c) => "={$c}{$income}-{$c}{$expenses}");
+        $balance = $total('Rendimento menos gastos', fn ($c) => "={$c}{$income}-{$c}{$expenses}");
         $savings = $line('Guardado na poupança', $summary['savings']['values'], true);
         $left = $total('Sobra depois da poupança', fn ($c) => "={$c}{$balance}-{$c}{$savings}");
         $row++;
@@ -159,11 +159,11 @@ class ExcelExportService
 
         $sheet->getStyle('B4:E4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
 
-        $sheet->setCellValue('A5', 'Renda')->setCellValue('B5', "=N{$rows['income']}");
+        $sheet->setCellValue('A5', 'Rendimento')->setCellValue('B5', "=N{$rows['income']}");
         $plan = [
             6 => ['Necessidades', $rows['needs'], $user->setting?->needs_pct ?? 50],
             7 => ['Desejos', $rows['wants'], $user->setting?->wants_pct ?? 30],
-            8 => ['Economia', $rows['savings'], $user->setting?->savings_pct ?? 20],
+            8 => ['Poupança', $rows['savings'], $user->setting?->savings_pct ?? 20],
         ];
 
         foreach ($plan as $row => [$label, $source, $pct]) {
@@ -178,7 +178,7 @@ class ExcelExportService
                     : "=IF(E{$row}>0,\"Acima do plano\",\"Dentro do plano\")");
         }
 
-        $sheet->setCellValue('A9', 'Renda menos gastos')->setCellValue('B9', "=N{$rows['balance']}");
+        $sheet->setCellValue('A9', 'Rendimento menos gastos')->setCellValue('B9', "=N{$rows['balance']}");
         $sheet->getStyle('A9:F9')->getFont()->setBold(true);
         $sheet->getStyle('B5:B9')->getNumberFormat()->setFormatCode(self::MONEY);
         $sheet->getStyle('D5:D8')->getNumberFormat()->setFormatCode(self::MONEY);
@@ -190,7 +190,7 @@ class ExcelExportService
     {
         $in = fn (?Carbon $date) => $year === null || $date?->year === $year;
 
-        $this->table($book, 'Rendas', [
+        $this->table($book, 'Rendimentos', [
             'Data' => 'date', 'Fonte' => 'text', 'Descrição' => 'text', 'Valor' => 'money',
             'Frequência' => 'text', 'Pagamento' => 'text', 'Notas' => 'text',
         ], $user->incomes->filter(fn ($i) => $in($i->received_at))->sortBy('received_at')->map(fn ($i) => [
@@ -238,7 +238,7 @@ class ExcelExportService
 
         $this->table($book, 'Planos', [
             'Plano' => 'text', 'Valor' => 'money', 'Primeiro mês' => 'date', 'Meses' => 'text', 'Por mês' => 'money',
-            'Necessidades' => 'text', 'Desejos' => 'text', 'Poupança' => 'text', 'Outra renda por mês' => 'money',
+            'Necessidades' => 'text', 'Desejos' => 'text', 'Poupança' => 'text', 'Outro rendimento por mês' => 'money',
         ], $user->incomePlans->filter(fn ($p) => $in($p->start_month))->map(fn ($p) => [
             $p->name, $p->amount, $p->start_month, $p->months, $p->amount / $p->months,
             (100 - $p->wants_pct - $p->savings_pct).'%', "{$p->wants_pct}%", "{$p->savings_pct}%", $p->other_income,

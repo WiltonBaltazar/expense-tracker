@@ -1,3 +1,4 @@
+import MetricCard from '@/Components/Admin/MetricCard';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, router } from '@inertiajs/react';
 import { motion } from 'framer-motion';
@@ -7,24 +8,6 @@ import { fmtDateTime } from '@/lib/date';
 import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
 
 const number = (value) => Number(value || 0).toLocaleString('pt-BR');
-
-function MetricCard({ title, value, helper, tone = 'indigo' }) {
-    const tones = {
-        indigo: 'from-indigo-500 to-blue-500',
-        emerald: 'from-emerald-500 to-teal-500',
-        rose: 'from-rose-500 to-orange-500',
-        violet: 'from-violet-500 to-fuchsia-500',
-    };
-
-    return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className={`mb-4 h-1.5 w-16 rounded-full bg-gradient-to-r ${tones[tone] || tones.indigo}`} />
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">{title}</p>
-            <p className="mt-2 text-2xl font-semibold text-slate-900">{value}</p>
-            <p className="mt-1 text-xs text-slate-500">{helper}</p>
-        </div>
-    );
-}
 
 export default function Users({
     adminDomain,
@@ -47,11 +30,11 @@ export default function Users({
 
     return (
         <AdminLayout
-            title="Utilizadores da App"
-            subtitle="Base de clientes com atividade e plano atual"
+            title="Utilizadores"
+            subtitle="Atividade e plano de cada um"
             adminDomain={adminDomain}
         >
-            <Head title="Admin Users Overview" />
+            <Head title="Utilizadores" />
 
             <motion.div {...stagger} className="space-y-5">
                 <motion.section variants={staggerItem} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -59,30 +42,26 @@ export default function Users({
                         title="Total de Clientes"
                         value={number(stats.total_customers)}
                         helper={`${number(stats.new_customers_month)} novos este mês`}
-                        tone="indigo"
                     />
                     <MetricCard
                         title="Ativos (30 dias)"
                         value={number(stats.active_customers_30d)}
                         helper={`${Number(stats.engagement_ratio_30d || 0).toFixed(1)}% da base`}
-                        tone="emerald"
                     />
                     <MetricCard
                         title="Emails Verificados"
                         value={number(stats.verified_customers)}
-                        helper="Contas prontas para comunicação"
-                        tone="violet"
+                        helper="Confirmaram o endereço"
                     />
                     <MetricCard
                         title="Com Poupança"
                         value={number(stats.customers_with_savings)}
                         helper={`${number(stats.customers_with_goals)} clientes também têm metas`}
-                        tone="rose"
                     />
                 </motion.section>
 
                 <motion.section variants={staggerItem} className="grid grid-cols-1 gap-5 xl:grid-cols-4">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-3">
+                    <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm xl:col-span-3">
                         <div className="mb-4 flex items-center justify-between">
                             <p className="text-sm font-semibold text-slate-900">Clientes Recentes</p>
                             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
@@ -93,12 +72,12 @@ export default function Users({
                         <div className="overflow-x-auto">
                             <table className="min-w-full text-left text-sm">
                                 <thead>
-                                    <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
+                                    <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600">
                                         <th className="py-2">Utilizador</th>
                                         <th className="py-2">Plano</th>
-                                        <th className="py-2">Status</th>
+                                        <th className="py-2">Estado</th>
                                         <th className="py-2">Atividade 30d</th>
-                                        <th className="py-2">Ações (R/D/M/P)</th>
+                                        <th className="py-2">Rendim. / desp. / metas / poup.</th>
                                         <th className="py-2">Entrou em</th>
                                         <th className="py-2"></th>
                                     </tr>
@@ -143,9 +122,9 @@ export default function Users({
                         </div>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm">
                         <p className="text-sm font-semibold text-slate-900">Distribuição de Planos</p>
-                        <p className="mb-4 text-xs text-slate-500">Visão rápida por tipo de assinatura</p>
+                        <p className="mb-4 text-xs text-slate-500">Utilizadores em cada plano</p>
 
                         <div className="space-y-2">
                             {planDistribution.map((plan) => (

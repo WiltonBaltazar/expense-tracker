@@ -45,11 +45,11 @@ function LayersIcon() {
 
 const NAV_ITEMS = [
     { label: 'Visão Geral', href: 'admin.dashboard', match: 'admin.dashboard', icon: GridIcon },
-    { label: 'Analytics', href: 'admin.analytics', match: 'admin.analytics', icon: ChartIcon },
+    { label: 'Utilização', href: 'admin.analytics', match: 'admin.analytics', icon: ChartIcon },
     { label: 'Utilizadores', href: 'admin.customers.index', match: 'admin.customers.*', icon: UsersIcon },
     { label: 'Subscrições', href: 'admin.subscriptions.index', match: 'admin.subscriptions.*', icon: CreditCardIcon },
     { label: 'Planos', href: 'admin.plans.index', match: 'admin.plans.*', icon: LayersIcon },
-    { label: 'Admin Users', href: 'admin.users.index', match: 'admin.users.*', icon: UsersIcon },
+    { label: 'Administradores', href: 'admin.users.index', match: 'admin.users.*', icon: UsersIcon },
 ];
 
 function AppIcon() {
@@ -89,21 +89,20 @@ export default function AdminLayout({ title, subtitle, adminDomain, children }) 
     return (
         <div className="min-h-screen bg-slate-100">
             <div className="flex min-h-screen">
-                <aside className="hidden lg:flex lg:w-[280px] lg:flex-col lg:bg-slate-950 lg:text-slate-200">
-                    <div className="border-b border-slate-800 px-6 py-6">
+                <aside className="hidden lg:flex lg:w-[280px] lg:flex-col lg:bg-brand-950 lg:text-brand-100">
+                    <div className="border-b border-brand-900 px-6 py-6">
                         <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-800 text-white">
                                 <GridIcon />
                             </div>
                             <div>
-                                <p className="text-sm uppercase tracking-[0.2em] text-slate-500">TailAdmin</p>
-                                <p className="text-lg font-semibold text-white">FinTrack SaaS</p>
+                                <p className="text-lg font-bold text-white">FinTrack</p>
+                                <p className="text-sm text-brand-200">Administração</p>
                             </div>
                         </div>
                     </div>
 
                     <nav className="flex-1 px-4 py-5">
-                        <p className="px-3 pb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">Admin Menu</p>
                         <div className="space-y-1">
                             {NAV_ITEMS.map((item) => {
                                 const active = isActiveRoute(item.match);
@@ -113,8 +112,8 @@ export default function AdminLayout({ title, subtitle, adminDomain, children }) 
                                         key={item.href}
                                         href={route(item.href)}
                                         className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${active
-                                            ? 'bg-indigo-500/20 text-indigo-200'
-                                            : 'text-slate-300 hover:bg-slate-900 hover:text-white'
+                                            ? 'bg-brand-800 text-white'
+                                            : 'text-brand-100 hover:bg-brand-900 hover:text-white'
                                         }`}
                                     >
                                         <item.icon />
@@ -125,10 +124,10 @@ export default function AdminLayout({ title, subtitle, adminDomain, children }) 
                         </div>
                     </nav>
 
-                    <div className="border-t border-slate-800 p-4">
+                    <div className="border-t border-brand-900 p-4">
                         <Link
                             href={route('dashboard')}
-                            className="mb-3 flex items-center gap-3 rounded-xl bg-slate-900 px-3 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-slate-800"
+                            className="mb-3 flex items-center gap-3 rounded-xl bg-brand-900 px-3 py-2.5 text-sm font-medium text-brand-100 transition hover:bg-brand-800"
                         >
                             <AppIcon />
                             Voltar ao FinTrack
@@ -138,7 +137,7 @@ export default function AdminLayout({ title, subtitle, adminDomain, children }) 
                             href={route('logout')}
                             method="post"
                             as="button"
-                            className="w-full rounded-xl border border-slate-700 bg-transparent px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:border-red-400/50 hover:text-red-300"
+                            className="w-full rounded-xl border border-brand-800 bg-transparent px-3 py-2.5 text-sm font-medium text-brand-100 transition hover:border-red-400/50 hover:text-red-300"
                         >
                             Terminar sessão
                         </Link>
@@ -146,10 +145,9 @@ export default function AdminLayout({ title, subtitle, adminDomain, children }) 
                 </aside>
 
                 <div className="flex min-w-0 flex-1 flex-col">
-                    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-sm">
+                    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
                         <div className="mx-auto flex w-full max-w-[1400px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
                             <div className="min-w-0">
-                                <p className="truncate text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Super Admin</p>
                                 <h1 className="truncate text-xl font-semibold text-slate-900">{title}</h1>
                                 {subtitle ? <p className="truncate text-sm text-slate-500">{subtitle}</p> : null}
                             </div>
@@ -157,17 +155,17 @@ export default function AdminLayout({ title, subtitle, adminDomain, children }) 
                             <div className="flex items-center gap-3">
                                 <Link
                                     href={route('dashboard')}
-                                    className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:text-indigo-700"
+                                    className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-800"
                                 >
                                     <AppIcon />
                                     <span className="hidden sm:inline">FinTrack</span>
                                 </Link>
 
-                                <span className="hidden rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 sm:inline-flex">
+                                <span className="hidden rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800 sm:inline-flex">
                                     {adminDomain || 'wiltonvm.click'}
                                 </span>
 
-                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-800 text-sm font-bold text-white">
                                     {initial}
                                 </div>
                             </div>

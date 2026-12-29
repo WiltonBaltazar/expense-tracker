@@ -16,7 +16,7 @@ class LoanController extends Controller
     {
         $request->user()->loans()->create($this->validated($request));
 
-        return redirect()->back()->with('success', 'Empréstimo registrado. O valor saiu da carteira.');
+        return redirect()->back()->with('success', 'Empréstimo registado. O valor saiu da carteira.');
     }
 
     public function update(Request $request, Loan $loan)
@@ -64,7 +64,7 @@ class LoanController extends Controller
             return $loan->load('repayments')->remainingAmount();
         });
 
-        return redirect()->back()->with('success', $left > 0 ? 'Devolução registrada. O valor voltou à carteira.' : 'Devolução registrada. Este empréstimo está pago.');
+        return redirect()->back()->with('success', $left > 0 ? 'Devolução registada. O valor voltou à carteira.' : 'Devolução registada. Este empréstimo está pago.');
     }
 
     public function destroyRepayment(Loan $loan, LoanRepayment $repayment)

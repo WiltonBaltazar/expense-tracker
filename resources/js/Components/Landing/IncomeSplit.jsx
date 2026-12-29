@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { focus } from '@/Components/Landing/styles';
+import { PARTS as COLOURS } from '@/lib/parts';
+import { splitAmounts } from '@/lib/splitDraft';
 
 const MIN = [30, 10, 10];
-const START = [50, 30, 20];
+const pick = (key) => ({ tone: COLOURS[key].tone, soft: COLOURS[key].soft });
 const PARTS = [
-    { name: 'Necessidades', what: 'Casa, comida, transporte', tone: 'bg-brand-800 text-white', soft: 'text-brand-100' },
-    { name: 'Desejos',      what: 'Lazer, restaurantes',      tone: 'bg-brand-300 text-brand-950', soft: 'text-brand-900' },
-    { name: 'Economia',     what: 'Poupança e metas',         tone: 'bg-brand-100 text-brand-950', soft: 'text-brand-900' },
+    { name: 'Necessidades', what: 'Casa, comida, transporte', ...pick('necessidades') },
+    { name: 'Desejos',      what: 'Lazer, restaurantes',      ...pick('desejos') },
+    { name: 'Poupança',     what: 'Metas e imprevistos',      ...pick('economia') },
 ];
 
 const num = (v) => Math.round(v).toLocaleString('pt-BR');
@@ -97,9 +99,8 @@ export function IncomeField({ value, onChange }) {
 }
 
 /** The budget rule as the page itself: each part takes its share of the screen. */
-export default function IncomeSplit({ income }) {
+export default function IncomeSplit({ income, split, onSplit }) {
     const box = useRef(null);
-    const [split, setSplit] = useState(START);
     const [settled, setSettled] = useState(false);
     const [dragging, setDragging] = useState(false);
 
@@ -108,21 +109,19 @@ export default function IncomeSplit({ income }) {
         return () => cancelAnimationFrame(frame);
     }, []);
 
-    const needs = Math.round((income * split[0]) / 100);
-    const wants = Math.round((income * split[1]) / 100);
-    const amounts = [needs, wants, income - needs - wants];
+    const amounts = splitAmounts(income, split);
     const notes = [
-        `cerca de ${num(needs / 30)} MT por dia`,
-        `cerca de ${num(wants / 4)} MT por semana`,
+        `cerca de ${num(amounts[0] / 30)} MT por dia`,
+        `cerca de ${num(amounts[1] / 4)} MT por semana`,
         `${num(amounts[2] * 12)} MT num ano`,
     ];
 
     return (
-        <div ref={box} role="group" aria-label="Divisão da renda" className="flex flex-col lg:flex-row h-[480px] lg:h-[clamp(400px,calc(100svh-400px),600px)]">
+        <div ref={box} role="group" aria-label="Divisão do rendimento" className="flex flex-col lg:flex-row h-[480px] lg:h-[clamp(400px,calc(100svh-400px),600px)]">
             {PARTS.map((p, i) => {
                 const text = num(amounts[i]);
                 return [
-                    i > 0 && <Divider key={`d${i}`} index={i - 1} split={split} onMove={setSplit} onDragging={setDragging} box={box} />,
+                    i > 0 && <Divider key={`d${i}`} index={i - 1} split={split} onMove={onSplit} onDragging={setDragging} box={box} />,
                     <div key={p.name} data-part style={{ flexGrow: settled ? split[i] : 33 }}
                         className={`${p.tone} min-w-0 overflow-hidden basis-[92px] lg:basis-0 shrink
                             ${dragging ? '' : 'transition-[flex-grow] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none'}`}>

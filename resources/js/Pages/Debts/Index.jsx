@@ -41,7 +41,7 @@ function DebtForm({ debt, onClose }) {
                     <p id="debt-monthly-hint" className="text-[13px] text-gray-600 mt-1">Opcional. Pode simular valores e decidir depois.</p>
                     <FieldError id="debt-monthly-error">{errors.monthly_payment}</FieldError>
                 </div>
-                <button type="submit" disabled={processing} className={`${filled} w-full`}>{processing ? 'Salvando...' : debt ? 'Salvar alterações' : 'Registrar dívida'}</button>
+                <button type="submit" disabled={processing} className={`${filled} w-full`}>{processing ? 'A guardar...' : debt ? 'Guardar alterações' : 'Registar dívida'}</button>
             </form>
         </Sheet>
     );
@@ -75,7 +75,7 @@ function PaymentForm({ debt, incomes, month, onClose }) {
                     <FieldError id="pay-amount-error">{errors.amount}</FieldError>
                 </div>
                 <div>
-                    <label htmlFor="pay-income" className={label}>De que renda saiu</label>
+                    <label htmlFor="pay-income" className={label}>De que rendimento saiu</label>
                     <select id="pay-income" value={data.income_id} onChange={(e) => setData('income_id', e.target.value)} className={`${field} !pr-10 text-ellipsis`}>
                         {incomes.map((i) => <option key={i.id} value={i.id}>{i.name} de {date(i.received_at)}, restam {money(i.left)}</option>)}
                         <option value="">Nenhuma em particular</option>
@@ -99,12 +99,12 @@ function PaymentForm({ debt, incomes, month, onClose }) {
                 {amount > 0 && amount <= debt.remaining && (
                     <dl aria-live="polite" className="rounded-lg bg-gray-50 px-4 py-3 space-y-1 text-[14px] text-gray-700 tabular-nums">
                         <div className="flex justify-between gap-4"><dt>Fica a dever</dt><dd className="font-semibold whitespace-nowrap text-gray-900">{money(left)}</dd></div>
-                        {income && income.left >= amount && <div className="flex justify-between gap-4"><dt>Resta desta renda</dt><dd className="font-semibold whitespace-nowrap text-gray-900">{money(income.left - amount)}</dd></div>}
+                        {income && income.left >= amount && <div className="flex justify-between gap-4"><dt>Resta deste rendimento</dt><dd className="font-semibold whitespace-nowrap text-gray-900">{money(income.left - amount)}</dd></div>}
                         {thisMonth && <div className="flex justify-between gap-4"><dt>Resta na carteira</dt><dd className={`font-semibold whitespace-nowrap ${month.balance - amount < 0 ? 'text-red-700' : 'text-gray-900'}`}>{money(month.balance - amount).replace('-', '−')}</dd></div>}
                     </dl>
                 )}
-                <button type="submit" disabled={processing} className={`${filled} w-full`}>{processing ? 'Salvando...' : 'Registrar pagamento'}</button>
-                <p className="text-[13px] text-gray-600">O pagamento entra nas despesas do mês, por isso já sai da sua renda no painel.</p>
+                <button type="submit" disabled={processing} className={`${filled} w-full`}>{processing ? 'A guardar...' : 'Registar pagamento'}</button>
+                <p className="text-[13px] text-gray-600">O pagamento entra nas despesas do mês, por isso já sai do seu rendimento no painel.</p>
             </form>
         </Sheet>
     );
@@ -112,7 +112,7 @@ function PaymentForm({ debt, incomes, month, onClose }) {
 
 function Payments({ debt }) {
     function remove(p) {
-        if (confirm(`Remover o pagamento de ${money(p.amount)}? O valor volta à dívida e à renda.`)) {
+        if (confirm(`Remover o pagamento de ${money(p.amount)}? O valor volta à dívida e ao rendimento.`)) {
             router.delete(route('debts.payments.destroy', [debt.id, p.id]), { preserveScroll: true });
         }
     }
@@ -169,7 +169,7 @@ function DebtCard({ debt, currentMonth, onPay, onEdit }) {
                         </>
                     )}
                     <div className="flex flex-wrap items-center gap-x-1 gap-y-1 mt-5 md:mt-auto md:pt-5">
-                        {!settled && <button type="button" onClick={onPay} className={`${filled} w-full sm:w-auto sm:mr-2`}>Registrar pagamento</button>}
+                        {!settled && <button type="button" onClick={onPay} className={`${filled} w-full sm:w-auto sm:mr-2`}>Registar pagamento</button>}
                         <button type="button" onClick={onEdit} aria-label={`Editar ${debt.name}`} className={`${quiet} text-brand-800`}>Editar</button>
                         <button type="button" onClick={remove} aria-label={`Apagar ${debt.name}`} className={`${quiet} text-red-700`}>Apagar</button>
                     </div>
@@ -177,7 +177,7 @@ function DebtCard({ debt, currentMonth, onPay, onEdit }) {
                 {!settled && (
                     <div className="md:border-l md:border-gray-100 md:pl-12">
                         <PayoffCalculator id={`debt-${debt.id}`} remaining={debt.remaining} start={firstPayment(debt, currentMonth)} monthly={monthly} onChange={setMonthly} />
-                        {changed && <button type="button" disabled={saving} onClick={saveMonthly} className={`${tinted} mt-3`}>{saving ? 'Salvando...' : `Usar ${money(monthly)} por mês`}</button>}
+                        {changed && <button type="button" disabled={saving} onClick={saveMonthly} className={`${tinted} mt-3`}>{saving ? 'A guardar...' : `Usar ${money(monthly)} por mês`}</button>}
                     </div>
                 )}
             </div>
@@ -241,8 +241,8 @@ export default function Index({ debts, loans, incomes, month }) {
                 {debts.length === 0 && (
                     <section className={`${card} p-6 sm:p-8`}>
                         <h3 className="text-[20px] font-bold text-gray-900 tracking-tight">Saiba quando acaba de pagar</h3>
-                        <p className="text-[15px] leading-relaxed text-gray-600 mt-1 mb-5 max-w-[60ch]">Registre quanto deve e quanto pode pagar por mês. Cada pagamento, do valor que for, baixa a dívida e sai da sua renda.</p>
-                        <button type="button" onClick={() => show({ type: 'debt' })} className={filled}>Registrar dívida</button>
+                        <p className="text-[15px] leading-relaxed text-gray-600 mt-1 mb-5 max-w-[60ch]">Registe quanto deve e quanto pode pagar por mês. Cada pagamento, do valor que for, baixa a dívida e sai do seu rendimento.</p>
+                        <button type="button" onClick={() => show({ type: 'debt' })} className={filled}>Registar dívida</button>
                     </section>
                 )}
                 <Loans loans={loans} balance={month.balance} />

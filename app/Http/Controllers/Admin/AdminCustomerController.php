@@ -94,7 +94,7 @@ class AdminCustomerController extends Controller
                     'email_verified' => (bool) $user->email_verified_at,
                     'plan' => [
                         'code' => $user->subscription?->plan?->code ?? 'gratis',
-                        'name' => $user->subscription?->plan?->name ?? 'Gratis',
+                        'name' => $user->subscription?->plan?->name ?? 'Grátis',
                         'status' => $user->subscription?->status ?? 'active',
                         'price_monthly' => (float) ($user->subscription?->plan?->price_monthly ?? 0),
                     ],

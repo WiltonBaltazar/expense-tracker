@@ -1,5 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Modal from '@/Components/Modal';
+import EmptySplit from '@/Components/EmptySplit';
 import { Head, useForm, router, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
@@ -9,8 +10,6 @@ import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
 const fmt = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + ' MT';
 const fmtN = (v) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
 const today = () => new Date().toISOString().slice(0, 10);
-
-const GOAL_COLORS = ['#00B679', '#2563EB', '#D97706', '#E11D48', '#0891B2', '#7C3AED'];
 
 const inputCls = 'w-full px-3 py-2 rounded-lg bg-gray-50 border border-black/10 text-gray-900 text-[13px] outline-none focus:border-[#00B679]/50 focus:ring-2 focus:ring-[#00B679]/10 focus:bg-white transition-colors';
 
@@ -64,7 +63,7 @@ function GoalForm({ onClose, goal = null }) {
             <form onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Nome da Meta</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Nome da Meta</label>
                         <input
                             type="text"
                             value={data.name}
@@ -75,7 +74,7 @@ function GoalForm({ onClose, goal = null }) {
                         {errors.name && <p className="text-[11px] text-red-500 mt-1">{errors.name}</p>}
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Valor Alvo (MT)</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Valor Alvo (MT)</label>
                         <input
                             type="number"
                             step="0.01"
@@ -87,7 +86,7 @@ function GoalForm({ onClose, goal = null }) {
                         {errors.target_amount && <p className="text-[11px] text-red-500 mt-1">{errors.target_amount}</p>}
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Valor Atual (MT)</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Valor Atual (MT)</label>
                         <input
                             type="number"
                             step="0.01"
@@ -98,7 +97,7 @@ function GoalForm({ onClose, goal = null }) {
                         />
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Prazo (opcional)</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Prazo (opcional)</label>
                         <input
                             type="date"
                             value={data.deadline}
@@ -115,7 +114,7 @@ function GoalForm({ onClose, goal = null }) {
                     </button>
                     <button type="submit" disabled={processing} className="btn-primary text-[13px] inline-flex items-center gap-1.5">
                         <svg width="12" height="12" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                        {processing ? 'Salvando...' : 'Salvar'}
+                        {processing ? 'A guardar...' : 'Guardar'}
                     </button>
                 </div>
             </form>
@@ -151,7 +150,7 @@ function SavingsDepositModal({ show, onClose }) {
 
                 <form onSubmit={handleSubmit} className="space-y-3">
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Valor (MT)</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Valor (MT)</label>
                         <input
                             type="number"
                             min="0.01"
@@ -166,7 +165,7 @@ function SavingsDepositModal({ show, onClose }) {
                         {errors.amount && <p className="text-[11px] text-red-500 mt-1">{errors.amount}</p>}
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Data</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Data</label>
                         <input
                             type="date"
                             value={data.transferred_at}
@@ -176,10 +175,10 @@ function SavingsDepositModal({ show, onClose }) {
                         />
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Nota (opcional)</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Nota (opcional)</label>
                         <input
                             type="text"
-                            placeholder="Ex: Bónus, renda extra..."
+                            placeholder="Ex: Bónus, rendimento extra..."
                             value={data.note}
                             onChange={(e) => setData('note', e.target.value)}
                             className={inputCls}
@@ -192,7 +191,7 @@ function SavingsDepositModal({ show, onClose }) {
                         </button>
                         <button type="submit" disabled={processing} className="btn-primary text-[13px] inline-flex items-center gap-1.5">
                             <svg width="12" height="12" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
-                            {processing ? 'Salvando...' : 'Depositar'}
+                            {processing ? 'A guardar...' : 'Depositar'}
                         </button>
                     </div>
                 </form>
@@ -244,7 +243,7 @@ function TransferFromSavingsModal({ goal, walletAvailable, onClose }) {
                 <form onSubmit={handleSubmit} className="space-y-3">
                     <div>
                         <div className="flex items-center justify-between mb-1.5">
-                            <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Valor (MT)</label>
+                            <label className="block text-[13px] font-semibold text-gray-700">Valor (MT)</label>
                             <button
                                 type="button"
                                 onClick={fillAll}
@@ -268,7 +267,7 @@ function TransferFromSavingsModal({ goal, walletAvailable, onClose }) {
                     </div>
 
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Data</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Data</label>
                         <input
                             type="date"
                             value={data.transferred_at}
@@ -280,7 +279,7 @@ function TransferFromSavingsModal({ goal, walletAvailable, onClose }) {
                     </div>
 
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Nota (opcional)</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Nota (opcional)</label>
                         <input
                             type="text"
                             placeholder="Ex: Reforço da meta"
@@ -297,7 +296,7 @@ function TransferFromSavingsModal({ goal, walletAvailable, onClose }) {
                         </button>
                         <button type="submit" disabled={processing || maxTransfer <= 0} className="btn-primary text-[13px] inline-flex items-center gap-1.5">
                             <svg width="12" height="12" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
-                            {processing ? 'Transferindo...' : 'Transferir para Meta'}
+                            {processing ? 'A transferir...' : 'Transferir para Meta'}
                         </button>
                     </div>
                 </form>
@@ -347,7 +346,7 @@ function TransferToSavingsModal({ goal, onClose }) {
                 <form onSubmit={handleSubmit} className="space-y-3">
                     <div>
                         <div className="flex items-center justify-between mb-1.5">
-                            <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Valor (MT)</label>
+                            <label className="block text-[13px] font-semibold text-gray-700">Valor (MT)</label>
                             <button
                                 type="button"
                                 onClick={fillAll}
@@ -371,7 +370,7 @@ function TransferToSavingsModal({ goal, onClose }) {
                     </div>
 
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Data</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Data</label>
                         <input
                             type="date"
                             value={data.transferred_at}
@@ -383,7 +382,7 @@ function TransferToSavingsModal({ goal, onClose }) {
                     </div>
 
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Nota (opcional)</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Nota (opcional)</label>
                         <input
                             type="text"
                             placeholder="Ex: Ajuste de prioridade"
@@ -400,7 +399,7 @@ function TransferToSavingsModal({ goal, onClose }) {
                         </button>
                         <button type="submit" disabled={processing || goalBalance <= 0} className="btn-primary text-[13px] inline-flex items-center gap-1.5">
                             <svg width="12" height="12" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
-                            {processing ? 'Transferindo...' : 'Devolver para Poupança'}
+                            {processing ? 'A transferir...' : 'Devolver para Poupança'}
                         </button>
                     </div>
                 </form>
@@ -554,8 +553,7 @@ export default function Index({ goals, savingsWallet, history }) {
 
                 {goals.length > 0 ? (
                     <motion.div variants={staggerItem} className="space-y-3">
-                        {goals.map((goal, gi) => {
-                            const color = GOAL_COLORS[gi % GOAL_COLORS.length];
+                        {goals.map((goal) => {
                             const currentAmount = Number(goal.current_amount);
                             const targetAmount = Number(goal.target_amount);
                             const canWithdraw = currentAmount > 0;
@@ -572,13 +570,12 @@ export default function Index({ goals, savingsWallet, history }) {
                                     <div className="flex items-start justify-between mb-4">
                                         <div>
                                             <div className="flex items-center gap-2 mb-1">
-                                                <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: color }} />
                                                 <h3 className="text-[15px] font-semibold text-gray-900">{goal.name}</h3>
                                                 {goal.completed && (
                                                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#00B679]/10 text-[#00916A]">✓ Concluída</span>
                                                 )}
                                             </div>
-                                            {goal.deadline && <p className="text-[11px] text-gray-400 ml-4">Prazo: {new Date(goal.deadline).toLocaleDateString('pt-BR')}</p>}
+                                            {goal.deadline && <p className="text-[11px] text-gray-500">Prazo: {new Date(goal.deadline).toLocaleDateString('pt-BR')}</p>}
                                         </div>
 
                                         <div className="flex flex-wrap justify-end gap-1 flex-shrink-0">
@@ -604,16 +601,16 @@ export default function Index({ goals, savingsWallet, history }) {
                                                 <svg width="11" height="11" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
                                                 <span className="hidden sm:inline">Editar</span>
                                             </button>
-                                            <button onClick={() => handleDeleteGoal(goal.id)} title="Excluir meta" className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11.5px] font-semibold text-red-500 hover:bg-red-50 transition-colors cursor-pointer">
+                                            <button onClick={() => handleDeleteGoal(goal.id)} title="Eliminar meta" className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11.5px] font-semibold text-red-500 hover:bg-red-50 transition-colors cursor-pointer">
                                                 <svg width="11" height="11" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
-                                                <span className="hidden sm:inline">Excluir</span>
+                                                <span className="hidden sm:inline">Eliminar</span>
                                             </button>
                                         </div>
                                     </div>
 
                                     <div className="flex items-center gap-3 mb-3">
                                         <div className="flex-1 h-2 bg-black/6 rounded-full overflow-hidden">
-                                            <div className="h-full rounded-full transition-all duration-700" style={{ width: `${goal.progresso}%`, background: goal.completed ? '#00B679' : color }} />
+                                            <div className="h-full rounded-full transition-all duration-700" style={{ width: `${goal.progresso}%`, background: '#00B679' }} />
                                         </div>
                                         <span className="font-mono text-[13px] font-bold text-gray-800 min-w-[38px] text-right">{goal.progresso}%</span>
                                     </div>
@@ -634,14 +631,11 @@ export default function Index({ goals, savingsWallet, history }) {
                         })}
                     </motion.div>
                 ) : (
-                    <motion.div variants={staggerItem} className="bg-white rounded-xl border border-black/7 shadow-sm px-6 py-14 text-center">
-                        <div className="w-12 h-12 rounded-xl bg-[#00B679]/8 flex items-center justify-center mx-auto mb-4">
-                            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="#00B679">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
-                            </svg>
-                        </div>
-                        <p className="text-[14px] font-medium text-gray-600 mb-5">Nenhuma meta cadastrada ainda</p>
-                        <button onClick={() => setShowForm(true)} className="btn-primary text-[13px]">Criar primeira meta</button>
+                    <motion.div variants={staggerItem}>
+                        <EmptySplit active={['economia']} title="Ainda não tem metas"
+                            action={<button type="button" onClick={() => setShowForm(true)} className="btn-primary">Criar a primeira meta</button>}>
+                            As metas enchem-se com o que põe na poupança. Dê um nome e um valor ao que quer alcançar, e transfira para lá quando puder.
+                        </EmptySplit>
                     </motion.div>
                 )}
 

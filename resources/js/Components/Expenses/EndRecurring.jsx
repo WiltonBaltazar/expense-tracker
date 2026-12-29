@@ -26,9 +26,9 @@ export default function EndRecurring({ expense, onClose }) {
                     <p id="end-hint" className="text-[13px] text-gray-600 mt-1">Até esse mês nada muda. Depois, deixa de contar.</p>
                     <FieldError id="end-error">{errors.last_month}</FieldError>
                 </div>
-                <button type="submit" disabled={processing} className={`${filled} w-full`}>{processing ? 'Salvando...' : 'Terminar despesa'}</button>
+                <button type="submit" disabled={processing} className={`${filled} w-full`}>{processing ? 'A guardar...' : 'Terminar despesa'}</button>
                 <div className="border-t border-gray-100 pt-3">
-                    <p className="text-[13px] text-gray-600">Registrou por engano? Apagar remove-a de todos os meses e muda o saldo da carteira.</p>
+                    <p className="text-[13px] text-gray-600">Registou por engano? Apagar remove-a de todos os meses e muda o saldo da carteira.</p>
                     <button type="button" disabled={processing} onClick={() => router.delete(route('expenses.destroy', expense.id), options)} className={`${quiet} -ml-2 text-red-700`}>Apagar de todos os meses</button>
                 </div>
             </form>

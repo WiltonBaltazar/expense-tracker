@@ -57,8 +57,8 @@ function Verdict({ plan, result, bills, everydayAverage, maxMonths, apply }) {
                     {short.length > 0
                         ? `Em ${plan.months} meses, este dinheiro não chega para as contas`
                         : first.save > 0
-                        ? `Desta renda, pode usar ${fmtShort(first.share - first.save)} e guardar ${fmtShort(first.save)} por mês`
-                        : `Desta renda, pode usar ${fmtShort(first.share)} por mês, sem guardar nada`}
+                        ? `Deste rendimento, pode usar ${fmtShort(first.share - first.save)} e guardar ${fmtShort(first.save)} por mês`
+                        : `Deste rendimento, pode usar ${fmtShort(first.share)} por mês, sem guardar nada`}
                 </h3>
                 <p className="text-[14px] leading-relaxed text-gray-600 mt-1 max-w-[70ch]">
                     De {monthLabel(first.key)} a {monthLabel(rows[rows.length - 1].key)}.
@@ -71,14 +71,14 @@ function Verdict({ plan, result, bills, everydayAverage, maxMonths, apply }) {
                             As contas fixas passam do que tem em {short.length} {plural(short.length)}
                         </p>
                         <p>O pior é {monthLabel(worst.key)}: faltam {fmtShort(-worst.free)}.
-                            {!spread && savings === null && ' Nem sem guardar nada chega: precisa de outra renda ou de contas mais baixas.'}
+                            {!spread && savings === null && ' Nem sem guardar nada chega: precisa de outro rendimento ou de contas mais baixas.'}
                         </p>
                     </div>
                 ) : (
                     <p className="text-[14px] leading-relaxed text-gray-800 mt-3 max-w-[70ch]">
                         {hasBills
                             ? <>Depois das contas fixas, no mês mais apertado ({monthName(worst.key)}) ficam <strong className="font-semibold">{fmtShort(worst.free)}</strong> para o dia a dia.</>
-                            : <>Não tem despesas que se repetem registradas, por isso a simulação não desconta contas. <Link href={route('expenses.index')} className="font-semibold text-brand-800 underline underline-offset-2">Registrar despesas</Link></>}
+                            : <>Não tem despesas que se repetem registadas, por isso a simulação não desconta contas. <Link href={route('expenses.index')} className="font-semibold text-brand-800 underline underline-offset-2">Registar despesas</Link></>}
                         {everydayAverage !== null && ` Nos últimos meses, os seus gastos avulsos foram em média ${fmtShort(everydayAverage)} por mês${worst.free < everydayAverage ? ', mais do que sobra.' : '.'}`}
                         {lasts > plan.months && ` Com esta divisão, o dinheiro cobre as contas até ${lasts} meses.`}
                     </p>
@@ -111,8 +111,8 @@ function Verdict({ plan, result, bills, everydayAverage, maxMonths, apply }) {
 function MonthTable({ rows, currentMonth }) {
     const withOther = rows.some((r) => r.other > 0);
     const columns = [
-        ['share', 'Desta renda'],
-        ...(withOther ? [['other', 'Outra renda']] : []),
+        ['share', 'Deste rendimento'],
+        ...(withOther ? [['other', 'Outro rendimento']] : []),
         ['save', 'Guardar'],
         ['bills', 'Contas fixas'],
         ['free', 'Fica para gastar'],
@@ -250,7 +250,7 @@ function Planner({ incomes, regularIncome, split, bills, everydayAverage, plans,
             <form onSubmit={(e) => { e.preventDefault(); save(false); }} aria-label="Simulação" className={`${card} p-5 space-y-5`}>
                 {incomes.length > 0 && (
                     <div>
-                        <label htmlFor="income" className={label}>Renda</label>
+                        <label htmlFor="income" className={label}>Rendimento</label>
                         <select id="income" value={data.income_id} onChange={(e) => pickIncome(e.target.value)} className={`${field} !pr-10 text-ellipsis`}>
                             {incomes.map((i) => <option key={i.id} value={i.id}>{incomeName(i)}, {fmtShort(i.amount)} ({incomeDate(i)})</option>)}
                             <option value="">Outro valor</option>
@@ -274,7 +274,7 @@ function Planner({ incomes, regularIncome, split, bills, everydayAverage, plans,
                 </div>
 
                 <fieldset className="pt-4 border-t border-gray-100 space-y-3">
-                    <legend className="sr-only">Divisão da renda</legend>
+                    <legend className="sr-only">Divisão do rendimento</legend>
                     <Slider id="savings" title="Guardar" value={data.savings_pct} reading={`${data.savings_pct}%`}
                         onChange={(v) => change({ savings_pct: v, wants_pct: Math.min(data.wants_pct, 100 - v) })} />
                     <Slider id="wants" title="Desejos" value={data.wants_pct} reading={`${data.wants_pct}%`}
@@ -293,9 +293,9 @@ function Planner({ incomes, regularIncome, split, bills, everydayAverage, plans,
                 </fieldset>
 
                 <div className="pt-4 border-t border-gray-100">
-                    <label htmlFor="other" className={label}>Outra renda por mês (MT)</label>
+                    <label htmlFor="other" className={label}>Outro rendimento por mês (MT)</label>
                     <input id="other" type="number" inputMode="decimal" min="0" step="0.01" value={data.other_income} onChange={(e) => setData('other_income', e.target.value)} aria-describedby="other-hint" className={field} />
-                    <p id="other-hint" className="text-[12.5px] text-gray-600 mt-1">Ajuda a pagar as contas. Ponha 0 se vai viver só desta renda.</p>
+                    <p id="other-hint" className="text-[12.5px] text-gray-600 mt-1">Ajuda a pagar as contas. Ponha 0 se vai viver só deste rendimento.</p>
                     {error('other_income')}
                 </div>
 
@@ -304,7 +304,7 @@ function Planner({ incomes, regularIncome, split, bills, everydayAverage, plans,
                     <input id="name" type="text" maxLength={120} required value={data.name} onChange={(e) => setData('name', e.target.value)} className={field} />
                     {error('name')}
                     <button type="submit" disabled={processing || !ready} className="btn-primary w-full mt-3 text-[13.5px]" style={{ background: '#006B47' }}>
-                        {processing ? 'Guardando...' : activePlan ? 'Guardar alterações' : 'Guardar plano'}
+                        {processing ? 'A guardar...' : activePlan ? 'Guardar alterações' : 'Guardar plano'}
                     </button>
                     {activePlan && (
                         <div className="flex justify-between mt-2 text-[13px] font-semibold text-brand-800">
@@ -312,7 +312,7 @@ function Planner({ incomes, regularIncome, split, bills, everydayAverage, plans,
                             <Link href={route('incomes.planner')} className={`min-h-[40px] flex items-center rounded hover:underline ${focus}`}>Nova simulação</Link>
                         </div>
                     )}
-                    <p className="text-[12.5px] text-gray-600 mt-2">É só uma simulação: não muda as suas rendas nem o painel.</p>
+                    <p className="text-[12.5px] text-gray-600 mt-2">É só uma simulação: não muda os seus rendimentos nem o painel.</p>
                 </div>
             </form>
 
@@ -341,12 +341,12 @@ export default function PlannerPage(props) {
         <AuthenticatedLayout
             header={
                 <div>
-                    <Link href={route('incomes.index')} className={`text-[12.5px] font-semibold text-brand-800 hover:underline rounded ${focus}`}>Rendas</Link>
-                    <h2 className="text-[17px] font-bold text-gray-900 tracking-tight">Distribuir renda</h2>
+                    <Link href={route('incomes.index')} className={`text-[12.5px] font-semibold text-brand-800 hover:underline rounded ${focus}`}>Rendimentos</Link>
+                    <h2 className="text-[17px] font-bold text-gray-900 tracking-tight">Distribuir rendimento</h2>
                 </div>
             }
         >
-            <Head title="Distribuir renda" />
+            <Head title="Distribuir rendimento" />
             <div className="max-w-[1100px] mx-auto px-5 sm:px-6 lg:px-8 py-5 pb-28 lg:pb-10">
                 {/* A new key starts the form afresh when another plan or income is opened */}
                 <Planner key={`${activePlan?.id ?? 'new'}-${props.selectedIncome ?? ''}`} {...props} activePlan={activePlan} />

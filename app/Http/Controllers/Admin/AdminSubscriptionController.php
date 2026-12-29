@@ -99,7 +99,7 @@ class AdminSubscriptionController extends Controller
                 ],
                 'plan' => [
                     'code' => $subscription->plan?->code ?? 'gratis',
-                    'name' => $subscription->plan?->name ?? 'Gratis',
+                    'name' => $subscription->plan?->name ?? 'Grátis',
                     'price_monthly' => (float) ($subscription->plan?->price_monthly ?? 0),
                     'currency' => $subscription->plan?->currency ?? 'MZN',
                     'is_free' => (bool) ($subscription->plan?->is_free ?? true),

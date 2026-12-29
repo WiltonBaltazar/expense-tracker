@@ -80,7 +80,7 @@ class SettingController extends Controller
                 'days_until_expiry' => $daysUntilExpiry,
                 'plan' => [
                     'code' => $plan?->code ?? 'gratis',
-                    'name' => $plan?->name ?? 'Gratis',
+                    'name' => $plan?->name ?? 'Grátis',
                     'price_monthly' => (float) ($plan?->price_monthly ?? 0),
                     'currency' => $plan?->currency ?? 'MZN',
                     'duration_months' => (int) ($plan?->duration_months ?? 1),
@@ -113,7 +113,7 @@ class SettingController extends Controller
 
         if (abs($total - 100) > 0.01) {
             return redirect()->back()->withErrors([
-                'needs_pct' => 'A soma dos percentuais deve ser exatamente 100%.',
+                'needs_pct' => 'A soma das percentagens deve ser exatamente 100%.',
             ]);
         }
 

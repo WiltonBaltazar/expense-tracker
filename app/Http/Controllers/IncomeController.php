@@ -59,7 +59,7 @@ class IncomeController extends Controller
 
         $request->user()->incomes()->create($validated);
 
-        return redirect()->back()->with('success', 'Renda adicionada com sucesso!');
+        return redirect()->back()->with('success', 'Rendimento adicionado com sucesso!');
     }
 
     public function update(Request $request, Income $income)
@@ -78,7 +78,7 @@ class IncomeController extends Controller
 
         $income->update($validated);
 
-        return redirect()->back()->with('success', 'Renda atualizada com sucesso!');
+        return redirect()->back()->with('success', 'Rendimento atualizado com sucesso!');
     }
 
     public function destroy(Income $income)
@@ -87,6 +87,6 @@ class IncomeController extends Controller
 
         $income->delete();
 
-        return redirect()->back()->with('success', 'Renda removida com sucesso!');
+        return redirect()->back()->with('success', 'Rendimento removido com sucesso!');
     }
 }
