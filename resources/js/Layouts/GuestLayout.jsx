@@ -11,7 +11,7 @@ export default function GuestLayout({ children }) {
         <div className="min-h-screen bg-[#F5F5F5] flex flex-col items-center justify-center p-6">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2.5 no-underline mb-8">
-                <div className="w-9 h-9 rounded-xl bg-[#00B679] flex items-center justify-center shadow-md shadow-[#00B679]/25">
+                <div className="w-9 h-9 rounded-xl bg-brand-800 flex items-center justify-center">
                     <LogoIcon />
                 </div>
                 <span className="text-[19px] font-bold text-gray-900 tracking-tight">FinTrack</span>

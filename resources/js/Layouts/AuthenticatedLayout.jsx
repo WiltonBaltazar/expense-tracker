@@ -8,7 +8,7 @@ const NAV_ITEMS = [
     { name: 'painel',   label: 'Painel',    href: 'dashboard',     match: 'dashboard', feature: 'dashboard'   },
     // menuOnly: on phones these live in the drawer, leaving the bottom bar to the everyday sections
     { name: 'anual',    label: 'Visão anual', href: 'annual.index', match: 'annual.*', feature: 'dashboard', menuOnly: true },
-    { name: 'rendas',   label: 'Rendas',    href: 'incomes.index', match: 'incomes.*', feature: 'incomes'   },
+    { name: 'rendas',   label: 'Rendimentos',    href: 'incomes.index', match: 'incomes.*', feature: 'incomes'   },
     { name: 'despesas', label: 'Despesas',  href: 'expenses.index',match: 'expenses.*', feature: 'expenses'  },
     // shortLabel: the bottom bar has no room for the full name
     { name: 'dividas',  label: 'Dívidas e empréstimos', shortLabel: 'Dívidas', href: 'debts.index',   match: 'debts.*', feature: 'debts'     },
@@ -119,7 +119,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 {/* Logo */}
                 <div style={{ padding: '18px 16px 14px', borderBottom: '1px solid rgba(0,0,0,0.06)' }}>
                     <Link href={route('dashboard')} style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
-                        <div style={{ width: '30px', height: '30px', borderRadius: '8px', background: '#00B679', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <div style={{ width: '30px', height: '30px', borderRadius: '8px', background: '#006B47', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                             <LogoIcon />
                         </div>
                         <span style={{ fontSize: '15px', fontWeight: 700, color: '#1A1A1A', letterSpacing: '-0.01em' }}>FinTrack</span>
@@ -180,7 +180,7 @@ export default function AuthenticatedLayout({ header, children }) {
             <div className="lg:hidden" style={{ position: 'sticky', top: 0, zIndex: 50, background: '#FFFFFF', borderBottom: '1px solid rgba(0,0,0,0.07)' }}>
                 <div style={{ height: '54px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 18px' }}>
                     <Link href={route('dashboard')} style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
-                        <div style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#00B679', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <div style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#006B47', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <LogoIcon />
                         </div>
                         <span style={{ fontSize: '15px', fontWeight: 700, color: '#1A1A1A' }}>FinTrack</span>

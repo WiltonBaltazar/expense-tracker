@@ -199,7 +199,7 @@ class AdminDashboardController extends Controller
 
         $featureAdoption = [
             [
-                'label' => 'Utilizadores com rendas',
+                'label' => 'Utilizadores com rendimentos',
                 'count' => $usersWithIncomes,
                 'percentage' => $this->toPercentage($usersWithIncomes, $totalUsers),
             ],

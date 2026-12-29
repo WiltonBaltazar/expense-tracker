@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -20,6 +21,16 @@ class HandleInertiaRequests extends Middleware
     public function version(Request $request): ?string
     {
         return parent::version($request);
+    }
+
+    /** @return array{0: float, 1: float, 2: float} necessidades, desejos and poupança */
+    private function split(User $user): array
+    {
+        $setting = $user->setting()->first(['needs_pct', 'wants_pct', 'savings_pct']);
+
+        return $setting
+            ? [(float) $setting->needs_pct, (float) $setting->wants_pct, (float) $setting->savings_pct]
+            : [50.0, 30.0, 20.0];
     }
 
     /**
@@ -42,7 +53,7 @@ class HandleInertiaRequests extends Middleware
                 'started_at' => $user->subscription?->started_at?->toISOString(),
                 'plan' => [
                     'code' => $plan?->code ?? 'gratis',
-                    'name' => $plan?->name ?? 'Gratis',
+                    'name' => $plan?->name ?? 'Grátis',
                     'price_monthly' => (float) ($plan?->price_monthly ?? 0),
                     'currency' => $plan?->currency ?? 'MZN',
                 ],
@@ -61,6 +72,7 @@ class HandleInertiaRequests extends Middleware
                 'subscribed_at' => $user?->subscribed_at?->toISOString(),
                 'subscription_start_month' => $user?->subscriptionStartMonth()->format('Y-m'),
                 'subscription' => $subscription,
+                'split' => $user ? $this->split($user) : null,
             ],
         ];
     }

@@ -52,7 +52,7 @@ class MissingIncomeService
                 $dates = $template ? collect($this->missingDates($template))->keyBy(fn (Carbon $d) => $d->format('Y-m')) : collect();
 
                 if (! $dates->has($entry['month'])) {
-                    throw ValidationException::withMessages(['entries' => 'Estes meses já foram registrados. Atualize a página.']);
+                    throw ValidationException::withMessages(['entries' => 'Estes meses já foram registados. Atualize a página.']);
                 }
 
                 $user->incomes()->create([
@@ -84,7 +84,7 @@ class MissingIncomeService
         $latest = $this->latestBySource($user)->get("{$source}|{$frequency}");
 
         if (! $latest || $latest->every(fn (Income $i) => $this->missingDates($i) === [])) {
-            throw ValidationException::withMessages(['entries' => 'Estes meses já foram registrados. Atualize a página.']);
+            throw ValidationException::withMessages(['entries' => 'Estes meses já foram registados. Atualize a página.']);
         }
 
         return $latest;

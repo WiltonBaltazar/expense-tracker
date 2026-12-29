@@ -58,6 +58,13 @@ class RegisteredUserController extends Controller
             'email'     => 'required|string|lowercase|email|max:255|unique:'.User::class,
             'password'  => ['required', 'confirmed', Rules\Password::defaults()],
             'plan_code' => ['nullable', 'string', 'max:64'],
+            // Necessidades, desejos and poupança, as set on the landing page
+            'split'     => ['nullable', 'array:0,1,2', 'size:3', function (string $attribute, mixed $value, \Closure $fail) {
+                if (is_array($value) && array_sum(array_filter($value, 'is_numeric')) != 100) {
+                    $fail('A soma das percentagens deve ser exatamente 100%.');
+                }
+            }],
+            'split.*'   => ['required', 'integer', 'between:0,100'],
         ]);
 
         $user = User::create([
@@ -68,6 +75,14 @@ class RegisteredUserController extends Controller
         ]);
 
         $user->ensureDefaultSubscription($request->input('plan_code') ?: null);
+
+        if ($split = $request->input('split')) {
+            $user->setting()->updateOrCreate([], [
+                'needs_pct'   => $split[0],
+                'wants_pct'   => $split[1],
+                'savings_pct' => $split[2],
+            ]);
+        }
 
         event(new Registered($user));
 

@@ -3,12 +3,12 @@ import { useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 
 const RECORDS = [
-    ['incomes', 'renda', 'rendas'],
+    ['incomes', 'rendimento', 'rendimentos'],
     ['expenses', 'despesa', 'despesas'],
     ['goals', 'meta', 'metas'],
     ['savings', 'movimento de poupança', 'movimentos de poupança'],
     ['limits', 'limite por categoria', 'limites por categoria'],
-    ['plans', 'plano de renda', 'planos de renda'],
+    ['plans', 'plano de rendimento', 'planos de rendimento'],
     ['debts', 'dívida', 'dívidas'],
     ['loans', 'empréstimo a outros', 'empréstimos a outros'],
 ];
@@ -42,7 +42,7 @@ export default function ResetDataForm({ counts }) {
             <div className="bg-white rounded-xl border border-black/7 shadow-sm p-6 sm:p-7">
                 <h3 className="text-[15px] font-bold text-gray-900 mb-1">Guardar uma cópia</h3>
                 <p className="text-[13.5px] text-gray-600 leading-relaxed">
-                    Um ficheiro Excel com todos os seus registros e o resumo de cada ano.
+                    Um ficheiro Excel com todos os seus registos e o resumo de cada ano.
                 </p>
                 <a href={route('settings.data.export')} className="mt-5 inline-flex items-center min-h-[40px] px-4 rounded-lg text-[13px] font-semibold text-brand-800 bg-brand-50 hover:bg-brand-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
                     Exportar tudo para Excel
@@ -52,10 +52,10 @@ export default function ResetDataForm({ counts }) {
         <div className="bg-white rounded-xl border border-black/7 shadow-sm p-6 sm:p-7">
             <h3 className="text-[15px] font-bold text-gray-900 mb-1">Apagar todos os dados</h3>
             <p className="text-[13.5px] text-gray-600 leading-relaxed">
-                Apaga rendas, despesas, dívidas, empréstimos, metas, poupança, limites e planos para recomeçar do zero. A sua conta, a subscrição e a regra de alocação continuam iguais.
+                Apaga rendimentos, despesas, dívidas, empréstimos, metas, poupança, limites e planos para recomeçar do zero. A sua conta, a subscrição e a divisão continuam iguais.
             </p>
             {items.length === 0 ? (
-                <p className="text-[13.5px] font-medium text-gray-900 mt-4">Não há registros para apagar.</p>
+                <p className="text-[13.5px] font-medium text-gray-900 mt-4">Não há registos para apagar.</p>
             ) : (
                 <button type="button" onClick={() => setConfirming(true)}
                     className="mt-5 min-h-[40px] px-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[13px] font-semibold transition-colors hover:bg-red-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
@@ -83,7 +83,7 @@ export default function ResetDataForm({ counts }) {
                         <button type="button" onClick={close} className="btn-secondary text-[13px]">Cancelar</button>
                         <button type="submit" disabled={processing || !data.password}
                             className="px-4 py-2.5 rounded-lg bg-red-600 text-white text-[13px] font-semibold transition-colors hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
-                            {processing ? 'Apagando...' : 'Apagar tudo'}
+                            {processing ? 'A apagar...' : 'Apagar tudo'}
                         </button>
                     </div>
                 </form>

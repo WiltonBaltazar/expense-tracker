@@ -29,12 +29,12 @@ export default function WalletCard({ wallet, month, missing = 0, onAdd }) {
                 <p className={`text-[32px] leading-tight font-bold tracking-[-0.03em] tabular-nums ${balance < 0 ? 'text-red-700' : 'text-gray-900'}`}>{signed(balance)}</p>
                 <p className="text-[14px] leading-relaxed text-gray-600 mt-1 max-w-[46ch]">
                     {balance < 0
-                        ? 'Saiu mais do que entrou. Se falta registrar alguma renda, adicione-a para acertar o saldo.'
+                        ? 'Saiu mais do que entrou. Se falta registar algum rendimento, adicione-o para acertar o saldo.'
                         : `O que não gastar passa para ${monthName(month, 1)} e soma ao que receber.`}
                 </p>
                 {missing > 0 && (
                     <Link href={route('incomes.index')} className={`mt-2 min-h-[44px] inline-flex items-center rounded text-[14px] font-semibold text-brand-800 underline underline-offset-4 ${focus}`}>
-                        {missing === 1 ? 'Falta registrar 1 renda' : `Faltam registrar ${missing} rendas`}
+                        {missing === 1 ? 'Falta registar 1 rendimento' : `Faltam registar ${missing} rendimentos`}
                     </Link>
                 )}
                 {onAdd && (

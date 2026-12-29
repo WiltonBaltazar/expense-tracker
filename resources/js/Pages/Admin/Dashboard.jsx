@@ -1,3 +1,4 @@
+import MetricCard from '@/Components/Admin/MetricCard';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
@@ -21,30 +22,10 @@ const currency = (value) => Number(value || 0).toLocaleString('pt-BR', {
 
 const number = (value) => Number(value || 0).toLocaleString('pt-BR');
 
-function MetricCard({ title, value, helper, tone = 'indigo' }) {
-    const tones = {
-        indigo: 'from-indigo-500 to-blue-500',
-        emerald: 'from-emerald-500 to-teal-500',
-        rose: 'from-rose-500 to-orange-500',
-        violet: 'from-violet-500 to-fuchsia-500',
-    };
-
-    return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className={`mb-4 h-1.5 w-16 rounded-full bg-gradient-to-r ${tones[tone] || tones.indigo}`} />
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">{title}</p>
-            <p className="mt-2 text-2xl font-semibold text-slate-900">{value}</p>
-            <p className="mt-1 text-xs text-slate-500">{helper}</p>
-        </div>
-    );
-}
-
 function ChangePill({ value }) {
-    const positive = Number(value) >= 0;
-
     return (
-        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${positive ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
-            {positive ? '+' : ''}
+        <span className="font-semibold tabular-nums text-slate-900">
+            {Number(value) >= 0 ? '+' : ''}
             {Number(value || 0).toFixed(1)}%
         </span>
     );
@@ -61,11 +42,11 @@ export default function Dashboard({
 
     return (
         <AdminLayout
-            title="Admin Dashboard"
-            subtitle="KPIs essenciais da plataforma"
+            title="Visão geral"
+            subtitle="Quem usa o FinTrack e o que registou este mês"
             adminDomain={adminDomain}
         >
-            <Head title="Admin Dashboard" />
+            <Head title="Visão geral" />
 
             <motion.div {...stagger} className="space-y-5">
                 <motion.section variants={staggerItem} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -73,45 +54,41 @@ export default function Dashboard({
                         title="Utilizadores"
                         value={number(stats.total_users)}
                         helper={`${number(stats.new_users_month)} novos este mês`}
-                        tone="indigo"
                     />
 
                     <MetricCard
                         title="Ativos (30 dias)"
                         value={number(stats.active_users_30d)}
                         helper={`${Number(stats.engagement_ratio_30d || 0).toFixed(1)}% da base`}
-                        tone="emerald"
                     />
 
                     <MetricCard
-                        title="Receita (mês)"
+                        title="Rendimentos registados (mês)"
                         value={`${currency(stats.monthly_income)} MT`}
-                        helper="Total de rendas registadas"
-                        tone="violet"
+                        helper="O que os utilizadores registaram, não é receita do FinTrack"
                     />
 
                     <MetricCard
-                        title="Despesas (mês)"
+                        title="Despesas registadas (mês)"
                         value={`${currency(stats.monthly_expense)} MT`}
-                        helper="Total de despesas registadas"
-                        tone="rose"
+                        helper="O que os utilizadores registaram"
                     />
                 </motion.section>
 
                 <motion.section variants={staggerItem} className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
+                    <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm xl:col-span-2">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <p className="text-sm font-semibold text-slate-900">Rendas vs Despesas</p>
+                                <p className="text-sm font-semibold text-slate-900">Rendimentos e despesas dos utilizadores</p>
                                 <p className="text-xs text-slate-500">Últimos 6 meses</p>
                             </div>
 
                             <div className="flex gap-2">
-                                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-                                    Receita <ChangePill value={stats.monthly_income_change} />
+                                <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                                    Rendimentos <ChangePill value={stats.monthly_income_change} />
                                 </div>
-                                <div className="inline-flex items-center gap-2 rounded-full bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700">
-                                    Despesa <ChangePill value={stats.monthly_expense_change} />
+                                <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                                    Despesas <ChangePill value={stats.monthly_expense_change} />
                                 </div>
                             </div>
                         </div>
@@ -119,54 +96,45 @@ export default function Dashboard({
                         <div className="h-[300px]">
                             <ResponsiveContainer width="100%" height="100%">
                                 <AreaChart data={series} margin={{ left: 0, right: 8, top: 10, bottom: 0 }}>
-                                    <defs>
-                                        <linearGradient id="incomeGradient" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                                            <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
-                                        </linearGradient>
-                                        <linearGradient id="expenseGradient" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.25} />
-                                            <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.02} />
-                                        </linearGradient>
-                                    </defs>
                                     <CartesianGrid strokeDasharray="4 4" stroke="#e2e8f0" />
                                     <XAxis dataKey="month" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
                                     <YAxis tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} width={60} />
                                     <Tooltip formatter={(value) => `${currency(value)} MT`} contentStyle={{ borderRadius: 12, borderColor: '#e2e8f0' }} />
-                                    <Area type="monotone" dataKey="income" stroke="#10b981" fill="url(#incomeGradient)" strokeWidth={2.5} />
-                                    <Area type="monotone" dataKey="expense" stroke="#f43f5e" fill="url(#expenseGradient)" strokeWidth={2.5} />
+                                    <Area type="monotone" dataKey="income" name="Rendimentos" stroke="#009D69" fill="#009D69" fillOpacity={0.08} strokeWidth={2.5} />
+                                    <Area type="monotone" dataKey="expense" name="Despesas" stroke="#6B7280" fill="#6B7280" fillOpacity={0.08} strokeWidth={2.5} />
                                 </AreaChart>
                             </ResponsiveContainer>
                         </div>
                     </div>
 
                     <div className="space-y-4">
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                            <p className="text-sm font-semibold text-slate-900">Fluxo de Metas (mês)</p>
+                        <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm">
+                            <p className="text-sm font-semibold text-slate-900">Poupança e metas (mês)</p>
                             <div className="mt-3 space-y-2 text-sm text-slate-600">
                                 <p>Poupança → Metas: <span className="font-semibold text-slate-900">{currency(stats.transfer_to_goals_month)} MT</span></p>
                                 <p>Metas → Poupança: <span className="font-semibold text-slate-900">{currency(stats.transfer_to_savings_month)} MT</span></p>
-                                <p>Saldo líquido: <span className="font-semibold text-indigo-700">{currency(stats.net_goal_funding_month)} MT</span></p>
+                                <p>Saldo líquido: <span className="font-semibold text-brand-800">{currency(stats.net_goal_funding_month)} MT</span></p>
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                            <p className="text-sm font-semibold text-slate-900">Navegação Rápida</p>
+                        {/* The sidebar is hidden on phones, so this is the menu there */}
+                        <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm lg:hidden">
+                            <p className="text-sm font-semibold text-slate-900">Outras páginas</p>
                             <div className="mt-3 grid grid-cols-1 gap-2">
-                                <Link href={route('admin.analytics')} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:text-indigo-700">
-                                    Ver Analytics Completo
+                                <Link href={route('admin.analytics')} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-200 hover:text-brand-800">
+                                    Utilização
                                 </Link>
-                                <Link href={route('admin.customers.index')} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:text-indigo-700">
-                                    Ver Utilizadores
+                                <Link href={route('admin.customers.index')} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-200 hover:text-brand-800">
+                                    Utilizadores
                                 </Link>
-                                <Link href={route('admin.subscriptions.index')} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:text-indigo-700">
-                                    Ver Subscrições
+                                <Link href={route('admin.subscriptions.index')} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-200 hover:text-brand-800">
+                                    Subscrições
                                 </Link>
-                                <Link href={route('admin.plans.index')} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:text-indigo-700">
-                                    Gerir Planos
+                                <Link href={route('admin.plans.index')} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-200 hover:text-brand-800">
+                                    Planos
                                 </Link>
-                                <Link href={route('admin.users.index')} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-indigo-200 hover:text-indigo-700">
-                                    Gerir Admin Users
+                                <Link href={route('admin.users.index')} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-200 hover:text-brand-800">
+                                    Administradores
                                 </Link>
                             </div>
                         </div>

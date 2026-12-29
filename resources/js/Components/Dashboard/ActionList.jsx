@@ -14,7 +14,7 @@ function ActionControl({ action, month, onSave, onIncome }) {
                 onClick={() => router.post(route('budgets.store'),
                     { category: action.category, monthly_limit: action.amount },
                     { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) })}>
-                {busy ? 'Salvando...' : action.label}
+                {busy ? 'A guardar...' : action.label}
             </button>
         );
     }

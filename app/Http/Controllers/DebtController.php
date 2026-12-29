@@ -56,7 +56,7 @@ class DebtController extends Controller
     {
         $request->user()->debts()->create($this->validated($request));
 
-        return redirect()->back()->with('success', 'Dívida registrada.');
+        return redirect()->back()->with('success', 'Dívida registada.');
     }
 
     public function update(Request $request, Debt $debt)
@@ -118,7 +118,7 @@ class DebtController extends Controller
             return $debt->load('payments')->remainingAmount();
         });
 
-        return redirect()->back()->with('success', $left > 0 ? 'Pagamento registrado.' : 'Pagamento registrado. Esta dívida está paga.');
+        return redirect()->back()->with('success', $left > 0 ? 'Pagamento registado.' : 'Pagamento registado. Esta dívida está paga.');
     }
 
     public function destroyPayment(Debt $debt, Expense $payment)
@@ -127,7 +127,7 @@ class DebtController extends Controller
 
         $payment->delete();
 
-        return redirect()->back()->with('success', 'Pagamento removido. O valor voltou à dívida e à renda.');
+        return redirect()->back()->with('success', 'Pagamento removido. O valor voltou à dívida e ao rendimento.');
     }
 
     /** A payment can exceed neither the debt nor the income it comes from. */
@@ -140,7 +140,7 @@ class DebtController extends Controller
         }
 
         if ($income && round($amount, 2) > ($left = round($income->leftAfterDebts() + $already, 2))) {
-            throw ValidationException::withMessages(['amount' => 'Desta renda só restam '.self::money($left).'. Escolha outra ou pague menos.']);
+            throw ValidationException::withMessages(['amount' => 'Deste rendimento só restam '.self::money($left).'. Escolha outro ou pague menos.']);
         }
     }
 

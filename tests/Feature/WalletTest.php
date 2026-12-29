@@ -112,7 +112,7 @@ class WalletTest extends TestCase
         $this->put($url, ['name' => 'Ana', 'amount' => 50, 'lent_at' => '2026-05-02'])->assertSessionHasErrors('amount');
         $this->put($url, ['name' => 'Ana', 'amount' => 80, 'lent_at' => '2026-05-11'])->assertSessionHasErrors('lent_at');
         $this->put($url, ['name' => 'Ana M', 'amount' => 80, 'lent_at' => '2026-05-03'])->assertSessionHasNoErrors();
-        $this->post("{$url}/devolucoes", ['amount' => 20, 'received_at' => '2026-05-10'])->assertSessionHas('success', 'Devolução registrada. Este empréstimo está pago.');
+        $this->post("{$url}/devolucoes", ['amount' => 20, 'received_at' => '2026-05-10'])->assertSessionHas('success', 'Devolução registada. Este empréstimo está pago.');
     }
 
     public function test_other_users_loans_are_out_of_reach(): void

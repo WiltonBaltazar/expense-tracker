@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { PARTS } from '@/lib/parts';
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
@@ -6,13 +7,14 @@ import ResetDataForm from './Partials/ResetDataForm';
 import { fmtDateTime } from '@/lib/date';
 
 const BUCKETS = [
-    { key: 'needs_pct',   label: 'Necessidades', desc: 'Moradia, alimentação, transporte, saúde', color: '#2563EB' },
-    { key: 'wants_pct',   label: 'Desejos',       desc: 'Lazer, restaurantes, assinaturas',       color: '#D97706' },
-    { key: 'savings_pct', label: 'Economia',       desc: 'Metas e investimentos',                  color: '#00B679' },
+    { key: 'needs_pct',   part: 'necessidades', label: 'Necessidades', desc: 'Casa, comida, transporte, saúde', color: '#006B47' },
+    { key: 'wants_pct',   part: 'desejos',      label: 'Desejos',      desc: 'Lazer, restaurantes, assinaturas', color: '#6DE2AF' },
+    // The field's own pale green is too light for a slider handle on white
+    { key: 'savings_pct', part: 'economia',     label: 'Poupança',     desc: 'Metas e imprevistos', color: '#A3EFCD' },
 ];
 
 const TABS = [
-    { key: 'allocation',    label: 'Alocação' },
+    { key: 'allocation',    label: 'Divisão' },
     { key: 'accessibility', label: 'Acessibilidade' },
     { key: 'subscription',  label: 'Subscrição' },
     { key: 'data',          label: 'Dados' },
@@ -55,9 +57,9 @@ export default function Edit({ setting, subscription, subscriptionHistory = [], 
     const { reduceMotion, setReduceMotion } = useMotionPreference();
     const { post: renewSubscription, processing: renewing } = useForm({});
     const { data, setData, put, processing, errors } = useForm({
-        needs_pct:   setting.needs_pct,
-        wants_pct:   setting.wants_pct,
-        savings_pct: setting.savings_pct,
+        needs_pct:   Number(setting.needs_pct),
+        wants_pct:   Number(setting.wants_pct),
+        savings_pct: Number(setting.savings_pct),
     });
 
     const total   = Number(data.needs_pct) + Number(data.wants_pct) + Number(data.savings_pct);
@@ -88,7 +90,7 @@ export default function Edit({ setting, subscription, subscriptionHistory = [], 
                             type="button"
                             onClick={() => setActiveTab(tab.key)}
                             className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${activeTab === tab.key
-                                ? 'bg-[#00B679] text-white'
+                                ? 'bg-brand-800 text-white'
                                 : 'text-gray-600 hover:bg-gray-100'
                             }`}
                         >
@@ -102,17 +104,15 @@ export default function Edit({ setting, subscription, subscriptionHistory = [], 
                         <div className="bg-white rounded-xl border border-black/7 shadow-sm p-6 sm:p-7">
 
                             <div className="mb-6">
-                                <h3 className="text-[15px] font-bold text-gray-900 mb-1">Regra de Alocação</h3>
-                                <p className="text-[13px] text-gray-500">Defina como sua renda será dividida. A soma deve ser 100%.</p>
+                                <h3 className="text-[15px] font-bold text-gray-900 mb-1">A sua divisão</h3>
+                                <p className="text-[13px] text-gray-500">Defina como o seu rendimento se divide. A soma deve ser 100%.</p>
                             </div>
 
-                            <div className="flex rounded-full overflow-hidden h-3 mb-8 bg-black/6">
+                            <div aria-hidden="true" className="flex h-24 mb-8 -mx-6 sm:-mx-7 overflow-hidden">
                                 {BUCKETS.map(b => (
-                                    <div key={b.key} className="flex items-center justify-center transition-all duration-300"
-                                        style={{ width: `${data[b.key]}%`, background: b.color }}>
-                                        {Number(data[b.key]) >= 12 && (
-                                            <span className="font-mono text-[9px] font-bold text-white">{data[b.key]}%</span>
-                                        )}
+                                    <div key={b.key} style={{ flexGrow: Number(data[b.key]) }}
+                                        className={`${PARTS[b.part].tone} basis-0 min-w-0 overflow-hidden transition-[flex-grow] duration-300 motion-reduce:transition-none`}>
+                                        {Number(data[b.key]) >= 18 && <p className="px-3 py-3 text-[20px] font-bold tabular-nums">{Number(data[b.key])}%</p>}
                                     </div>
                                 ))}
                             </div>
@@ -173,7 +173,7 @@ export default function Edit({ setting, subscription, subscriptionHistory = [], 
                             <div className="mt-6 flex justify-end">
                                 <button type="submit" disabled={processing || !isValid} className="btn-primary text-[14px] px-7 inline-flex items-center gap-2">
                                     <svg width="13" height="13" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                                    {processing ? 'Salvando...' : 'Salvar Configurações'}
+                                    {processing ? 'A guardar...' : 'Guardar'}
                                 </button>
                             </div>
                         </div>
@@ -218,7 +218,7 @@ export default function Edit({ setting, subscription, subscriptionHistory = [], 
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div className="rounded-lg border border-black/10 bg-gray-50 px-4 py-3">
                                     <p className="text-[11px] uppercase tracking-wide text-gray-400">Plano</p>
-                                    <p className="text-[14px] font-semibold text-gray-900">{subscription?.plan?.name || 'Gratis'}</p>
+                                    <p className="text-[14px] font-semibold text-gray-900">{subscription?.plan?.name || 'Grátis'}</p>
                                 </div>
                                 <div className="rounded-lg border border-black/10 bg-gray-50 px-4 py-3">
                                     <p className="text-[11px] uppercase tracking-wide text-gray-400">Preço Mensal</p>
@@ -270,9 +270,9 @@ export default function Edit({ setting, subscription, subscriptionHistory = [], 
                                         type="button"
                                         disabled={renewing}
                                         onClick={() => renewSubscription(route('settings.subscription.renew'), { preserveScroll: true })}
-                                        className="inline-flex items-center rounded-lg bg-[#00B679] px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-[#009a66] disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="inline-flex items-center rounded-lg bg-brand-800 px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-brand-900 disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
-                                        {renewing ? 'Renovando...' : 'Renovar Subscrição'}
+                                        {renewing ? 'A renovar...' : 'Renovar Subscrição'}
                                     </button>
                                 </div>
                             )}

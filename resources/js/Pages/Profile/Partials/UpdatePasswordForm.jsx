@@ -30,32 +30,32 @@ export default function UpdatePasswordForm() {
         <section>
             <div className="mb-5">
                 <h3 className="text-[15px] font-bold text-gray-900 mb-1">Alterar Senha</h3>
-                <p className="text-[13px] text-gray-500">Use uma senha longa e aleatória para manter sua conta segura.</p>
+                <p className="text-[13px] text-gray-500">Use uma senha longa, que não use noutro sítio.</p>
             </div>
 
             <form onSubmit={updatePassword} className="space-y-4">
                 <div>
-                    <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Senha Atual</label>
+                    <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Senha Atual</label>
                     <input ref={currentPasswordInput} type="password" value={data.current_password} onChange={e => setData('current_password', e.target.value)} className={inputCls} autoComplete="current-password" />
                     {errors.current_password && <p className="text-[12px] text-red-500 mt-1">{errors.current_password}</p>}
                 </div>
                 <div>
-                    <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Nova Senha</label>
+                    <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Nova Senha</label>
                     <input ref={passwordInput} type="password" value={data.password} onChange={e => setData('password', e.target.value)} className={inputCls} autoComplete="new-password" />
                     {errors.password && <p className="text-[12px] text-red-500 mt-1">{errors.password}</p>}
                 </div>
                 <div>
-                    <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Confirmar Nova Senha</label>
+                    <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Confirmar Nova Senha</label>
                     <input type="password" value={data.password_confirmation} onChange={e => setData('password_confirmation', e.target.value)} className={inputCls} autoComplete="new-password" />
                     {errors.password_confirmation && <p className="text-[12px] text-red-500 mt-1">{errors.password_confirmation}</p>}
                 </div>
 
                 <div className="flex items-center gap-4 pt-1">
                     <button type="submit" disabled={processing} className="btn-primary text-[13px]">
-                        {processing ? 'Salvando...' : 'Salvar'}
+                        {processing ? 'A guardar...' : 'Guardar'}
                     </button>
                     <Transition show={recentlySuccessful} enter="transition ease-in-out" enterFrom="opacity-0" leave="transition ease-in-out" leaveTo="opacity-0">
-                        <p className="text-[12.5px] text-[#00916A] font-medium">Salvo!</p>
+                        <p className="text-[12.5px] text-[#00916A] font-medium">Guardado</p>
                     </Transition>
                 </div>
             </form>

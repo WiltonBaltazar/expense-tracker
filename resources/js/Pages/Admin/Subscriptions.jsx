@@ -1,3 +1,4 @@
+import MetricCard from '@/Components/Admin/MetricCard';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head } from '@inertiajs/react';
 import { motion } from 'framer-motion';
@@ -13,24 +14,6 @@ const currency = (value) => Number(value || 0).toLocaleString('pt-BR', {
 
 const number = (value) => Number(value || 0).toLocaleString('pt-BR');
 
-function MetricCard({ title, value, helper, tone = 'indigo' }) {
-    const tones = {
-        indigo: 'from-indigo-500 to-blue-500',
-        emerald: 'from-emerald-500 to-teal-500',
-        rose: 'from-rose-500 to-orange-500',
-        violet: 'from-violet-500 to-fuchsia-500',
-    };
-
-    return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className={`mb-4 h-1.5 w-16 rounded-full bg-gradient-to-r ${tones[tone] || tones.indigo}`} />
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">{title}</p>
-            <p className="mt-2 text-2xl font-semibold text-slate-900">{value}</p>
-            <p className="mt-1 text-xs text-slate-500">{helper}</p>
-        </div>
-    );
-}
-
 export default function Subscriptions({
     adminDomain,
     generatedAt,
@@ -45,10 +28,10 @@ export default function Subscriptions({
     return (
         <AdminLayout
             title="Subscrições"
-            subtitle="KPIs de assinaturas, planos e base de subscritores"
+            subtitle="Quem subscreve cada plano"
             adminDomain={adminDomain}
         >
-            <Head title="Admin Subscriptions" />
+            <Head title="Subscrições" />
 
             <motion.div {...stagger} className="space-y-5">
                 <motion.section variants={staggerItem} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -56,60 +39,46 @@ export default function Subscriptions({
                         title="Subscritores Totais"
                         value={number(stats.total_subscribers)}
                         helper={`${number(stats.active_subscribers)} ativos`}
-                        tone="indigo"
                     />
                     <MetricCard
                         title="Plano Gratuito"
                         value={number(stats.free_subscribers)}
                         helper={`${number(stats.paid_subscribers)} pagos (${Number(stats.paid_ratio || 0).toFixed(1)}%)`}
-                        tone="emerald"
                     />
                     <MetricCard
                         title="Novas no Mês"
                         value={number(stats.new_subscribers_month)}
                         helper={`${number(stats.canceled_subscribers_month)} canceladas`}
-                        tone="violet"
                     />
                     <MetricCard
-                        title="MRR"
+                        title="Receita mensal"
                         value={`${currency(stats.mrr)} MT`}
-                        helper="Receita mensal recorrente estimada"
-                        tone="rose"
+                        helper="Estimativa das subscrições ativas"
                     />
                 </motion.section>
 
                 <motion.section variants={staggerItem} className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
-                        <p className="text-sm font-semibold text-slate-900">Aquisição vs Cancelamento (6 meses)</p>
-                        <p className="mb-4 text-xs text-slate-500">Evolução mensal da base de assinaturas</p>
+                    <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm xl:col-span-2">
+                        <p className="text-sm font-semibold text-slate-900">Novas e canceladas (6 meses)</p>
+                        <p className="mb-4 text-xs text-slate-500">Subscrições por mês</p>
 
                         <div className="h-[290px]">
                             <ResponsiveContainer width="100%" height="100%">
                                 <AreaChart data={series} margin={{ left: 0, right: 8, top: 10, bottom: 0 }}>
-                                    <defs>
-                                        <linearGradient id="subsNew" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                                            <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
-                                        </linearGradient>
-                                        <linearGradient id="subsCanceled" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.3} />
-                                            <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.02} />
-                                        </linearGradient>
-                                    </defs>
                                     <CartesianGrid strokeDasharray="4 4" stroke="#e2e8f0" />
                                     <XAxis dataKey="month" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
                                     <YAxis tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} width={45} />
                                     <Tooltip contentStyle={{ borderRadius: 12, borderColor: '#e2e8f0' }} />
-                                    <Area type="monotone" dataKey="new_subscriptions" name="Novas" stroke="#10b981" fill="url(#subsNew)" strokeWidth={2.3} />
-                                    <Area type="monotone" dataKey="canceled_subscriptions" name="Canceladas" stroke="#f43f5e" fill="url(#subsCanceled)" strokeWidth={2.3} />
+                                    <Area type="monotone" dataKey="new_subscriptions" name="Novas" stroke="#009D69" fill="#009D69" fillOpacity={0.08} strokeWidth={2.3} />
+                                    <Area type="monotone" dataKey="canceled_subscriptions" name="Canceladas" stroke="#DC2626" fill="#DC2626" fillOpacity={0.08} strokeWidth={2.3} />
                                 </AreaChart>
                             </ResponsiveContainer>
                         </div>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm">
                         <p className="text-sm font-semibold text-slate-900">Planos</p>
-                        <p className="mb-4 text-xs text-slate-500">Estrutura pronta para restrições futuras</p>
+                        <p className="mb-4 text-xs text-slate-500">Preço e subscritores ativos</p>
 
                         <div className="space-y-3">
                             {plans.map((plan) => (
@@ -123,14 +92,14 @@ export default function Subscriptions({
                                     <p className="text-xs text-slate-500">
                                         {plan.is_free ? 'Grátis' : `${currency(plan.price_monthly)} ${plan.currency}/mês`} • {number(plan.active_subscribers_count)} ativos
                                     </p>
-                                    <p className="mt-1 text-xs text-slate-500">{number(plan.features_count)} flags de funcionalidades</p>
+                                    <p className="mt-1 text-xs text-slate-500">{number(plan.features_count)} funcionalidades</p>
                                 </div>
                             ))}
                         </div>
                     </div>
                 </motion.section>
 
-                <motion.section variants={staggerItem} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <motion.section variants={staggerItem} className="rounded-xl border border-black/7 bg-white p-5 shadow-sm">
                     <div className="mb-4 flex items-center justify-between">
                         <p className="text-sm font-semibold text-slate-900">Subscritores</p>
                         <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
@@ -141,11 +110,11 @@ export default function Subscriptions({
                     <div className="overflow-x-auto">
                         <table className="min-w-full text-left text-sm">
                             <thead>
-                                <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
+                                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600">
                                     <th className="py-2">Utilizador</th>
                                     <th className="py-2">Plano</th>
                                     <th className="py-2">Preço</th>
-                                    <th className="py-2">Status</th>
+                                    <th className="py-2">Estado</th>
                                     <th className="py-2">Início</th>
                                     <th className="py-2">Cancelamento</th>
                                 </tr>

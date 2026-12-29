@@ -71,7 +71,7 @@ class AdminPlanController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'current_plan_name' => $user->subscription?->plan?->name ?? 'Gratis',
+                'current_plan_name' => $user->subscription?->plan?->name ?? 'Grátis',
             ])
             ->values()
             ->all();

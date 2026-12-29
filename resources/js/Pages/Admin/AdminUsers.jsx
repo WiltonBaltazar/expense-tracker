@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { getStaggerMotionProps, staggerItem } from '@/lib/motion';
 import { useMotionPreference } from '@/contexts/MotionPreferenceContext';
 
-const inputCls = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100';
+const inputCls = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-brand-300 focus:ring-2 focus:ring-brand-100';
 
 const number = (value) => Number(value || 0).toLocaleString('pt-BR');
 
@@ -38,15 +38,15 @@ export default function AdminUsers({ adminDomain, generatedAt, adminUsers, admin
 
     return (
         <AdminLayout
-            title="Admin Users"
-            subtitle="Gestão de contas administrativas da plataforma"
+            title="Administradores"
+            subtitle="Quem pode entrar nesta área"
             adminDomain={adminDomain}
         >
-            <Head title="Admin Users" />
+            <Head title="Administradores" />
 
             <motion.div {...stagger} className="space-y-5">
                 <motion.section variants={staggerItem} className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
+                    <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm xl:col-span-2">
                         <div className="mb-4 flex items-center justify-between">
                             <p className="text-sm font-semibold text-slate-900">Administradores</p>
                             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
@@ -57,7 +57,7 @@ export default function AdminUsers({ adminDomain, generatedAt, adminUsers, admin
                         <div className="overflow-x-auto">
                             <table className="min-w-full text-left text-sm">
                                 <thead>
-                                    <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
+                                    <tr className="border-b border-slate-200 text-xs font-semibold text-slate-600">
                                         <th className="py-2">Nome</th>
                                         <th className="py-2">Email</th>
                                         <th className="py-2">Domínio</th>
@@ -78,7 +78,7 @@ export default function AdminUsers({ adminDomain, generatedAt, adminUsers, admin
                         </div>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm">
                         <p className="text-sm font-semibold text-slate-900">Distribuição por Domínio</p>
                         <p className="mb-4 text-xs text-slate-500">Onde os admins estão autorizados</p>
 
@@ -93,15 +93,15 @@ export default function AdminUsers({ adminDomain, generatedAt, adminUsers, admin
                     </div>
                 </motion.section>
 
-                <motion.section variants={staggerItem} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <p className="text-sm font-semibold text-slate-900">Adicionar Novo Admin</p>
-                    <p className="mb-4 text-xs text-slate-500">Todas as criações no admin são feitas por modal.</p>
+                <motion.section variants={staggerItem} className="rounded-xl border border-black/7 bg-white p-5 shadow-sm">
+                    <p className="text-sm font-semibold text-slate-900">Adicionar administrador</p>
+                    <p className="mb-4 text-xs text-slate-500">Dá acesso a toda esta área, incluindo os dados dos utilizadores.</p>
                     <button
                         type="button"
                         onClick={() => setShowCreateModal(true)}
-                        className="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                        className="inline-flex items-center rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-900"
                     >
-                        Novo Admin
+                        Novo administrador
                     </button>
                 </motion.section>
 
@@ -111,9 +111,9 @@ export default function AdminUsers({ adminDomain, generatedAt, adminUsers, admin
             </motion.div>
 
             <Modal show={showCreateModal} onClose={() => setShowCreateModal(false)} maxWidth="2xl">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="rounded-xl border border-black/7 bg-white p-5 shadow-sm">
                     <div className="mb-4 flex items-center justify-between">
-                        <p className="text-sm font-semibold text-slate-900">Criar Admin</p>
+                        <p className="text-sm font-semibold text-slate-900">Criar administrador</p>
                         <button
                             type="button"
                             onClick={() => setShowCreateModal(false)}
@@ -164,9 +164,9 @@ export default function AdminUsers({ adminDomain, generatedAt, adminUsers, admin
                             <button
                                 type="submit"
                                 disabled={createAdminForm.processing}
-                                className="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
+                                className="inline-flex items-center rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-900 disabled:opacity-60"
                             >
-                                {createAdminForm.processing ? 'A criar...' : 'Criar Admin'}
+                                {createAdminForm.processing ? 'A criar...' : 'Criar administrador'}
                             </button>
                         </div>
                     </form>

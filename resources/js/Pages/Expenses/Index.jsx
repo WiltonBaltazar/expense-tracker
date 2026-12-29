@@ -3,10 +3,12 @@ import EndRecurring from '@/Components/Expenses/EndRecurring';
 import FlashToast from '@/Components/FlashToast';
 import Modal from '@/Components/Modal';
 import MonthSelector from '@/Components/MonthSelector';
+import { PARTS } from '@/lib/parts';
+import EmptySplit from '@/Components/EmptySplit';
+import SplitFields from '@/Components/SplitFields';
 import { Head, useForm, router } from '@inertiajs/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { CATEGORIES, CategoryOptions, categoryLabel } from '@/lib/catalog';
 import { currentMonthKey, monthLabel, monthRange, shiftMonth } from '@/lib/month';
 import { getStaggerMotionProps, staggerItem } from '@/lib/motion';
@@ -37,17 +39,6 @@ const PAYMENT_COLORS = {
 };
 
 const inputCls = 'w-full px-3 py-2 rounded-lg bg-gray-50 border border-black/10 text-gray-900 text-[13px] outline-none focus:border-[#00B679]/50 focus:ring-2 focus:ring-[#00B679]/10 focus:bg-white transition-colors';
-
-// ── Pie chart tooltip ─────────────────────────────────────────────────────────
-const ChartTooltip = ({ active, payload }) => {
-    if (!active || !payload?.length) return null;
-    return (
-        <div className="bg-white border border-black/10 rounded-lg px-3 py-2 shadow-lg text-xs">
-            <p className="font-semibold text-gray-800">{payload[0].name}</p>
-            <p className="font-mono text-red-500 mt-0.5">- {fmt(payload[0].value)}</p>
-        </div>
-    );
-};
 
 // ── Form ──────────────────────────────────────────────────────────────────────
 function ExpenseForm({ onClose, expense = null, currentMonth }) {
@@ -95,31 +86,30 @@ function ExpenseForm({ onClose, expense = null, currentMonth }) {
             <form onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Descrição</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Descrição</label>
                         <input type="text" value={data.description} onChange={e => setData('description', e.target.value)} className={inputCls} placeholder="Ex: Supermercado, Netflix..." />
                         {errors.description && <p className="text-[11px] text-red-500 mt-1">{errors.description}</p>}
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Valor (MT)</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Valor (MT)</label>
                         <input type="number" step="0.01" value={data.amount} onChange={e => setData('amount', e.target.value)} className={inputCls} placeholder="0.00" />
                         {errors.amount && <p className="text-[11px] text-red-500 mt-1">{errors.amount}</p>}
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Categoria</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Categoria</label>
                         <select value={data.category} onChange={e => setData('category', e.target.value)} className={inputCls}>
                             <CategoryOptions />
                         </select>
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Bucket</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Tipo de gasto</label>
                         <div className="grid grid-cols-2 gap-2">
                             {['necessidades', 'desejos'].map(b => {
                                 const active = data.bucket === b;
-                                const color  = b === 'necessidades' ? '#2563EB' : '#D97706';
                                 return (
                                     <button key={b} type="button" onClick={() => setData('bucket', b)}
-                                        className="py-2 rounded-lg text-[12px] font-semibold transition-all duration-150 cursor-pointer border-2"
-                                        style={{ borderColor: active ? color : 'rgba(0,0,0,0.1)', background: active ? color + '12' : 'transparent', color: active ? color : '#6B7280' }}>
+                                        aria-pressed={active}
+                                            className={`min-h-[40px] rounded-lg text-[12.5px] font-semibold border transition-colors ${active ? `${PARTS[b].tone} border-transparent` : 'border-black/10 text-gray-600 hover:bg-gray-50'}`}>
                                         {b === 'necessidades' ? 'Necessidades' : 'Desejos'}
                                     </button>
                                 );
@@ -127,19 +117,19 @@ function ExpenseForm({ onClose, expense = null, currentMonth }) {
                         </div>
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Data</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Data</label>
                         <input type="date" value={data.spent_at} onChange={e => setData('spent_at', e.target.value)} className={inputCls} />
                         {errors.spent_at && <p className="text-[11px] text-red-500 mt-1">{errors.spent_at}</p>}
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Forma de Pagamento</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Forma de Pagamento</label>
                         <select value={data.payment_method} onChange={e => setData('payment_method', e.target.value)} className={inputCls}>
                             <option value="">— Opcional —</option>
                             {Object.entries(PAYMENT_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
                     </div>
                     <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Notas</label>
+                        <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Notas</label>
                         <textarea value={data.notes} onChange={e => setData('notes', e.target.value)} className={inputCls + ' resize-none'} rows={2} placeholder="Observações opcionais..." />
                         {errors.notes && <p className="text-[11px] text-red-500 mt-1">{errors.notes}</p>}
                     </div>
@@ -167,7 +157,7 @@ function ExpenseForm({ onClose, expense = null, currentMonth }) {
                         )}
                         {data.is_recurring && (
                             <div className="mt-3">
-                                <label htmlFor="last-month" className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Último mês</label>
+                                <label htmlFor="last-month" className="block text-[13px] font-semibold text-gray-700 mb-1.5">Último mês</label>
                                 <select id="last-month" value={data.last_month} onChange={e => setData('last_month', e.target.value)} className={inputCls}>
                                     <option value="">Sem fim previsto</option>
                                     {start && monthRange(start, shiftMonth(latest, 36)).map(m => <option key={m} value={m}>{monthLabel(m)}</option>)}
@@ -195,7 +185,7 @@ function ExpenseForm({ onClose, expense = null, currentMonth }) {
                     </button>
                     <button type="submit" disabled={processing} className="btn-primary text-[13px] inline-flex items-center gap-1.5">
                         <svg width="12" height="12" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                        {processing ? 'Salvando...' : 'Salvar'}
+                        {processing ? 'A guardar...' : 'Guardar'}
                     </button>
                 </div>
             </form>
@@ -226,8 +216,7 @@ function ExpenseRow({ expense, onEdit, onDelete }) {
             transition={{ duration: reduceMotion ? 0 : 0.15 }}
         >
             {/* Icon */}
-            <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-[13px] font-bold"
-                style={{ background: isNeeds ? '#2563EB18' : '#D9770618', color: isNeeds ? '#2563EB' : '#D97706' }}>
+            <div className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-[13px] font-bold ${PARTS[expense.bucket]?.tone ?? ''}`}>
                 {initial}
             </div>
 
@@ -238,8 +227,7 @@ function ExpenseRow({ expense, onEdit, onDelete }) {
                     <p className="text-[11px] text-gray-400 truncate mt-0.5 italic">{expense.notes}</p>
                 )}
                 <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                    <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full"
-                        style={{ background: isNeeds ? '#2563EB10' : '#D9770610', color: isNeeds ? '#2563EB' : '#D97706' }}>
+                    <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full ${PARTS[expense.bucket]?.chip ?? ''}`}>
                         {isNeeds ? 'Necessidades' : 'Desejos'}
                     </span>
                     <span className="text-[11px] text-gray-400">{categoryLabel(expense.category)}</span>
@@ -274,7 +262,7 @@ function ExpenseRow({ expense, onEdit, onDelete }) {
                     className="p-1.5 rounded text-gray-300 hover:text-[#00B679] transition-colors">
                     <svg width="14" height="14" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
                 </button>
-                <button onClick={() => onDelete(expense.id)} title="Excluir"
+                <button onClick={() => onDelete(expense.id)} title="Eliminar"
                     className="p-1.5 rounded text-gray-300 hover:text-red-500 transition-colors">
                     <svg width="14" height="14" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
                 </button>
@@ -286,7 +274,7 @@ function ExpenseRow({ expense, onEdit, onDelete }) {
                     className="p-2.5 rounded-lg text-[#00B679] hover:bg-[#00B679]/8 transition-colors active:scale-95">
                     <svg width="15" height="15" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
                 </button>
-                <button onClick={() => onDelete(expense.id)} title="Excluir"
+                <button onClick={() => onDelete(expense.id)} title="Eliminar"
                     className="p-2.5 rounded-lg text-red-400 hover:bg-red-50 transition-colors active:scale-95">
                     <svg width="15" height="15" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
                 </button>
@@ -345,7 +333,7 @@ function FilterBar({ search, onSearch, category, onCategory, bucket, onBucket, p
                 <CategoryOptions />
             </select>
             <select value={bucket} onChange={e => onBucket(e.target.value)} className={selectCls}>
-                <option value="">Bucket</option>
+                <option value="">Tipo de gasto</option>
                 <option value="necessidades">Necessidades</option>
                 <option value="desejos">Desejos</option>
             </select>
@@ -454,7 +442,7 @@ function BudgetLimitsCard({ budgetLimits, categoryTotals }) {
                                     <form onSubmit={handleSubmit} className="flex flex-wrap gap-3 items-end">
                                         {!editingBudget && (
                                             <div className="flex-1 min-w-[140px]">
-                                                <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Categoria</label>
+                                                <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Categoria</label>
                                                 <select value={data.category} onChange={e => setData('category', e.target.value)}
                                                     className="w-full px-3 py-2 rounded-lg bg-white border border-black/10 text-gray-900 text-[13px] outline-none focus:border-[#00B679]/50">
                                                     <CategoryOptions include={availableCategories} />
@@ -463,12 +451,12 @@ function BudgetLimitsCard({ budgetLimits, categoryTotals }) {
                                         )}
                                         {editingBudget && (
                                             <div className="flex-1 min-w-[140px]">
-                                                <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Categoria</label>
+                                                <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Categoria</label>
                                                 <div className="px-3 py-2 rounded-lg bg-white border border-black/10 text-[13px] text-gray-700">{categoryLabel(editingBudget.category)}</div>
                                             </div>
                                         )}
                                         <div className="flex-1 min-w-[120px]">
-                                            <label className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Limite Mensal (MT)</label>
+                                            <label className="block text-[13px] font-semibold text-gray-700 mb-1.5">Limite Mensal (MT)</label>
                                             <input type="number" step="1" min="1" value={data.monthly_limit}
                                                 onChange={e => setData('monthly_limit', e.target.value)}
                                                 className="w-full px-3 py-2 rounded-lg bg-white border border-black/10 text-gray-900 text-[13px] outline-none focus:border-[#00B679]/50"
@@ -478,7 +466,7 @@ function BudgetLimitsCard({ budgetLimits, categoryTotals }) {
                                         <div className="flex gap-2 pb-0.5">
                                             <button type="submit" disabled={processing} className="btn-primary text-[13px] inline-flex items-center gap-1.5">
                                                 <svg width="12" height="12" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                                                {processing ? '...' : 'Salvar'}
+                                                {processing ? '...' : 'Guardar'}
                                             </button>
                                             <button type="button" onClick={closeForm} className="btn-secondary text-[13px] inline-flex items-center gap-1.5">
                                                 <svg width="12" height="12" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
@@ -574,13 +562,13 @@ function InsightsCard({ insights, monthTotal }) {
                 className="w-full flex items-center justify-between px-5 py-4 border-b border-black/5 text-left"
             >
                 <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-purple-50 flex items-center justify-center">
-                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="#7C3AED">
+                    <div className="w-7 h-7 rounded-lg bg-brand-50 flex items-center justify-center">
+                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="#006B47">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5m.75-9l3-3 2.148 2.148A12.061 12.061 0 0116.5 7.605" />
                         </svg>
                     </div>
                     <div>
-                        <p className="text-[13.5px] font-bold text-gray-900 leading-tight">Insights de Gastos</p>
+                        <p className="text-[13.5px] font-bold text-gray-900 leading-tight">O que mais pesou</p>
                         {momVsLast !== null && (
                             <p className="text-[11px] text-gray-400">
                                 {momVsLast > 0 ? `+${momVsLast}%` : `${momVsLast}%`} em relação a {comparisonLabel}
@@ -607,7 +595,7 @@ function InsightsCard({ insights, monthTotal }) {
                             {/* Top categories */}
                             {topCategories.length > 0 && (
                                 <div>
-                                    <p className="text-[10.5px] font-bold text-gray-400 uppercase tracking-wider mb-3">Top categorias este mês</p>
+                                    <p className="text-[10.5px] font-bold text-gray-400 uppercase tracking-wider mb-3">Categorias com mais gastos</p>
                                     <div className="space-y-2.5">
                                         {topCategories.map((c, i) => (
                                             <div key={c.category}>
@@ -623,7 +611,7 @@ function InsightsCard({ insights, monthTotal }) {
                                                 </div>
                                                 <div className="h-1 bg-black/5 rounded-full overflow-hidden">
                                                     <motion.div
-                                                        className="h-full rounded-full bg-purple-400"
+                                                        className="h-full rounded-full bg-gray-700"
                                                         initial={{ width: 0 }}
                                                         animate={{ width: `${c.pct}%` }}
                                                         transition={{ duration: 0.5, delay: i * 0.07, ease: 'easeOut' }}
@@ -721,15 +709,15 @@ export default function Index({ expenses, recurringExpenses, monthTotal, byBucke
     const visibleOneTime   = applyFilters(oneTimeItems);
     const visibleRecurring = applyFilters(recurringExpenses || []);
 
-    const pieData = [
-        { name: 'Necessidades', value: byBucket.necessidades, color: '#2563EB' },
-        { name: 'Desejos',      value: byBucket.desejos,      color: '#D97706' },
-    ].filter(d => d.value > 0);
+    const parts = ['necessidades', 'desejos'].map((key) => {
+        const share = monthTotal > 0 ? Math.round((byBucket[key] / monthTotal) * 100) : 0;
+        return { key, share, label: `${share}% dos gastos`, value: `${fmtN(byBucket[key])} MT`, note: PARTS[key].hint };
+    });
 
     return (
         <AuthenticatedLayout
             header={
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between flex-wrap gap-3">
                     <div>
                         <h2 className="text-[17px] font-bold text-gray-900 tracking-tight">Despesas</h2>
                         <MonthSelector currentMonth={currentMonth} routeName="expenses.index" className="mt-0.5" />
@@ -754,57 +742,11 @@ export default function Index({ expenses, recurringExpenses, monthTotal, byBucke
                 animate={staggerProps.animate}
             >
 
-                {/* Summary + chart */}
-                <motion.div variants={staggerItem} className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-                    {[
-                        { lbl: 'Total Gasto',   val: monthTotal,            clr: 'text-red-500',   prefix: '- ' },
-                        { lbl: 'Necessidades',  val: byBucket.necessidades, clr: 'text-blue-600',  prefix: '- ' },
-                        { lbl: 'Desejos',       val: byBucket.desejos,      clr: 'text-amber-600', prefix: '- ' },
-                    ].map(d => (
-                        <div key={d.lbl} className="bg-white rounded-xl border border-black/7 shadow-sm p-4">
-                            <p className="text-[10.5px] font-bold text-gray-400 uppercase tracking-wider mb-1.5">{d.lbl}</p>
-                            <p className={`font-mono text-lg font-bold ${d.clr}`}>{d.prefix}{fmtN(d.val)}</p>
-                        </div>
-                    ))}
-                </motion.div>
-
-                {/* Donut breakdown — hidden on mobile */}
-                {pieData.length > 0 && (
-                    <motion.div variants={staggerItem} className="hidden sm:block bg-white rounded-xl border border-black/7 shadow-sm p-5 mb-4">
-                        <p className="text-[13px] font-semibold text-gray-900 mb-4">Distribuição por Categoria</p>
-                        <div className="flex flex-col sm:flex-row items-center gap-6">
-                            <ResponsiveContainer width={160} height={160}>
-                                <PieChart>
-                                    <Pie data={pieData} cx="50%" cy="50%" innerRadius={42} outerRadius={64} paddingAngle={3} dataKey="value" stroke="none">
-                                        {pieData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
-                                    </Pie>
-                                    <Tooltip content={<ChartTooltip />} />
-                                </PieChart>
-                            </ResponsiveContainer>
-                            <div className="flex-1 space-y-3">
-                                {pieData.map(d => {
-                                    const pct = monthTotal > 0 ? Math.round((d.value / monthTotal) * 100) : 0;
-                                    return (
-                                        <div key={d.name}>
-                                            <div className="flex items-center justify-between mb-1">
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-2 h-2 rounded-full" style={{ background: d.color }} />
-                                                    <span className="text-[12.5px] text-gray-700">{d.name}</span>
-                                                </div>
-                                                <div className="flex items-center gap-3">
-                                                    <span className="font-mono text-[12px] font-semibold text-red-500">- {fmtN(d.value)}</span>
-                                                    <span className="text-[11px] text-gray-400 min-w-[32px] text-right">{pct}%</span>
-                                                </div>
-                                            </div>
-                                            <div className="h-1.5 bg-black/5 rounded-full overflow-hidden">
-                                                <div className="h-full rounded-full" style={{ width: `${pct}%`, background: d.color }} />
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    </motion.div>
+                {monthTotal > 0 && (
+                    <motion.section variants={staggerItem} aria-labelledby="spent-title" className="bg-white rounded-xl border border-black/7 shadow-sm overflow-hidden mb-4">
+                        <h3 id="spent-title" className="px-5 sm:px-6 py-4 text-[20px] font-bold tracking-tight tabular-nums text-gray-900">Gastou {fmtN(monthTotal)} MT</h3>
+                        <SplitFields label="Gastos deste mês" parts={parts} />
+                    </motion.section>
                 )}
 
                 {/* Budget limits */}
@@ -857,18 +799,11 @@ export default function Index({ expenses, recurringExpenses, monthTotal, byBucke
 
                 {/* Empty states */}
                 {allItems.length === 0 && (
-                    <motion.div variants={staggerItem} className="bg-white rounded-xl border border-black/7 shadow-sm px-6 py-14 text-center">
-                        <div className="w-12 h-12 rounded-xl bg-black/4 flex items-center justify-center mx-auto mb-4">
-                            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="#9CA3AF">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
-                            </svg>
-                        </div>
-                        <p className="text-[14px] font-medium text-gray-600 mb-1">Nenhuma despesa neste mês</p>
-                        <p className="text-[12.5px] text-gray-400 mb-5">Registre suas despesas para acompanhar os gastos</p>
-                        <button onClick={openNew} className="btn-primary text-[13px] inline-flex items-center gap-1.5">
-                            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
-                            Registrar despesa
-                        </button>
+                    <motion.div variants={staggerItem}>
+                        <EmptySplit active={['necessidades', 'desejos']} title="Nenhuma despesa neste mês"
+                            action={<button type="button" onClick={openNew} className="btn-primary">Registar despesa</button>}>
+                            Cada despesa sai de uma destas duas partes. Ao registar, o painel mostra quanto ainda resta em cada uma.
+                        </EmptySplit>
                     </motion.div>
                 )}
                 {allItems.length > 0 && visibleOneTime.length === 0 && visibleRecurring.length === 0 && (

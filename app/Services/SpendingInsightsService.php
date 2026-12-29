@@ -143,16 +143,16 @@ class SpendingInsightsService
                     default => ucfirst($month)." fechou com {$this->money($balance)} na carteira",
                 },
                 'detail' => "Vieram {$this->money($carried)} dos meses anteriores e gastou {$spent}. ".($f['is_current']
-                    ? 'Quando receber mais dinheiro, registre-o para somar à carteira.'
-                    : 'Não houve renda registrada neste mês.'),
+                    ? 'Quando receber mais dinheiro, registe-o para somar à carteira.'
+                    : 'Não houve rendimentos registados neste mês.'),
             ];
         }
 
         if ($f['base_income'] <= 0) {
             return [
                 'tone' => 'neutral',
-                'title' => 'Registre a sua renda para começar',
-                'detail' => 'Com a renda registrada, o FinTrack calcula quanto pode gastar por dia e quanto guardar.',
+                'title' => 'Registe o seu rendimento para começar',
+                'detail' => 'Com o rendimento registado, o FinTrack calcula quanto pode gastar por dia e quanto guardar.',
             ];
         }
 
@@ -164,8 +164,8 @@ class SpendingInsightsService
 
             return [
                 'tone' => $covered ? 'warn' : 'bad',
-                'title' => $f['is_current'] ? 'Já gastou mais do que ganha num mês' : ucfirst($month).' custou mais do que a sua renda',
-                'detail' => "Gastou {$spent} para uma renda de {$this->money($f['base_income'])}. A diferença de {$this->money($f['spent'] - $f['base_income'])} ".($covered ? 'saiu do que sobrou dos meses anteriores.' : 'sai da poupança ou vira dívida.'),
+                'title' => $f['is_current'] ? 'Já gastou mais do que ganha num mês' : ucfirst($month).' custou mais do que o seu rendimento',
+                'detail' => "Gastou {$spent} para um rendimento de {$this->money($f['base_income'])}. A diferença de {$this->money($f['spent'] - $f['base_income'])} ".($covered ? 'saiu do que sobrou dos meses anteriores.' : 'sai da poupança ou vira dívida.'),
             ];
         }
 
@@ -182,7 +182,7 @@ class SpendingInsightsService
                 return [
                     'tone' => 'neutral',
                     'title' => "Tem {$limit} para gastar em {$month}",
-                    'detail' => 'Ainda não há despesas neste mês. Registre cada gasto para acompanhar o que resta.',
+                    'detail' => 'Ainda não há despesas neste mês. Registe cada gasto para acompanhar o que resta.',
                 ];
             }
 
@@ -254,9 +254,9 @@ class SpendingInsightsService
         if ($f['base_income'] <= 0) {
             return [[
                 'id' => 'add-income', 'type' => 'income', 'impact' => 0,
-                'title' => 'Registre quanto ganha',
-                'detail' => 'Sem a renda não é possível dizer se está a gastar demais.',
-                'label' => 'Registrar renda',
+                'title' => 'Registe quanto ganha',
+                'detail' => 'Sem o rendimento não é possível dizer se está a gastar demais.',
+                'label' => 'Registar rendimento',
             ]];
         }
 
@@ -325,7 +325,7 @@ class SpendingInsightsService
             $fixed = (float) $expenses->where('bucket', 'necessidades')->where('is_recurring', true)->sum(fn (Expense $e) => $e->amountInMonth());
             $actions->push([
                 'id' => 'needs-over', 'type' => 'settings', 'impact' => $needsOver,
-                'title' => "Necessidades levam {$share}% da sua renda",
+                'title' => "Necessidades levam {$share}% do seu rendimento",
                 'detail' => ($fixed > 0 ? "Destas, {$this->money($fixed)} são contas fixas: renegociar uma delas alivia todos os meses. " : '')
                     .'Se não der para reduzir, ajuste o plano à sua realidade.',
                 'label' => 'Ajustar plano',
@@ -344,7 +344,7 @@ class SpendingInsightsService
                     'detail' => $possible < floor($missing)
                         ? "É o que lhe sobra. O plano pedia mais {$this->money($missing)}, mas parte já foi gasta."
                         : "Completa a poupança prevista de {$this->money($status['economia']['alocado'])}. Guardar antes de gastar é o que mais ajuda.",
-                    'label' => 'Registrar poupança',
+                    'label' => 'Registar poupança',
                 ]);
             }
 
@@ -380,7 +380,7 @@ class SpendingInsightsService
         $actions->push([
             'id' => 'goals-gap', 'type' => 'goals', 'impact' => $impact, // long-term: ranks below this month's overspending
             'title' => 'As metas pedem mais do que poupa',
-            'detail' => "Para cumprir os prazos precisa de {$this->money($needed)} por mês; o plano guarda {$this->money($plannedSavings)}. Adie um prazo ou foque numa meta de cada vez.",
+            'detail' => "Para cumprir os prazos precisa de {$this->money($needed)} por mês; o plano guarda {$this->money($plannedSavings)}. Adie um prazo ou concentre-se numa meta de cada vez.",
             'label' => 'Rever metas',
         ]);
     }

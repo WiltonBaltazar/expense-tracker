@@ -22,7 +22,7 @@ class SavingsTransferController extends Controller
 
         $request->user()->savingsTransfers()->create($validated);
 
-        return redirect()->back()->with('success', 'Depósito na poupança registrado com sucesso.');
+        return redirect()->back()->with('success', 'Depósito na poupança registado com sucesso.');
     }
 
     public function destroy(Request $request, SavingsTransfer $savingsTransfer)

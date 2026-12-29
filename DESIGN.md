@@ -11,8 +11,7 @@ colors:
   mint: "#6DE2AF"
   pale-mint: "#D0F7E5"
   mist: "#EDFBF4"
-  bucket-blue: "#2563EB"
-  bucket-amber: "#D97706"
+  amber: "#D97706"
   alert-red: "#DC2626"
   ink: "#111827"
   ink-label: "#374151"
@@ -92,14 +91,14 @@ components:
   button-primary-active:
     backgroundColor: "{colors.night-green}"
   button-app:
-    backgroundColor: "{colors.signal-green}"
+    backgroundColor: "{colors.deep-green}"
     textColor: "{colors.surface}"
     rounded: "{rounded.lg}"
     padding: "10px 16px"
   button-app-hover:
-    backgroundColor: "{colors.chart-green}"
+    backgroundColor: "{colors.forest}"
   button-app-active:
-    backgroundColor: "{colors.focus-green}"
+    backgroundColor: "{colors.night-green}"
   button-tinted:
     backgroundColor: "{colors.mist}"
     textColor: "{colors.deep-green}"
@@ -148,7 +147,7 @@ FinTrack looks like a tidy household account: white surfaces, thin borders, one 
 The system has two registers built from the same parts. The app is compact: 13 to 16px text in white cards on a pale grey canvas, beside a fixed sidebar on desktop or above a bottom bar on phones. The landing page is open: white ground, 16 to 17px text, large headlines, and the 50/30/20 split drawn as full-bleed fields of green. It reuses the app's own verdict and category panels, so visitors see the product and not a picture of it.
 
 **Key Characteristics:**
-- One green family carries the brand; blue, amber and red carry data meaning in the app.
+- One green family carries the brand and the three parts; amber and red carry status.
 - DM Sans at bold weight with tight tracking for headings and amounts.
 - White cards with a hairline border and a barely visible shadow.
 - Proportion as the main visual device: split fields, stacked bars, progress tracks.
@@ -162,17 +161,16 @@ A single green family on white and cool grey, with three working data colours. N
 - **Deep Green** (#006B47, brand 800): filled actions on the landing page and planner, text links, slider accents, positive changes, the Necessidades field. White on it reads at 6.6:1.
 - **Forest** (#004F34, brand 900) and **Night Green** (#003324, brand 950): hover and pressed fills for Deep Green; text on Mint and Pale Mint.
 - **Focus Green** (#008A5C, brand 700): the keyboard focus outline.
-- **Signal Green** (#00B679, brand 500): the app's incumbent accent. It fills `.btn-primary`, the app logo tile, the quick-action button, progress bars and the Economia bucket, and colours active navigation. White on it reads at only 2.6:1.
-- **Chart Green** (#009D69, brand 600): hover fill for `.btn-primary`, and spending columns in the month trend.
+- **Signal Green** (#00B679, brand 500): the app's incumbent accent. It fills the quick-action button, progress bars, and colours active navigation. White on it reads at only 2.6:1.
+- **Chart Green** (#009D69, brand 600): spending columns in the month trend.
 
 ### Secondary
 - **Mint** (#6DE2AF, brand 300): the Desejos field and the matching footer field.
-- **Pale Mint** (#D0F7E5, brand 100): the Economia field and the matching footer field.
+- **Pale Mint** (#D0F7E5, brand 100): the Poupança field and the matching footer field.
 - **Mist** (#EDFBF4, brand 50): the tinted landing section, the current or selected row, the positive verdict icon.
 
 ### Tertiary
-- **Bucket Blue** (#2563EB): Necessidades in app bars, legends and category marks.
-- **Bucket Amber** (#D97706): Desejos in the app, and spending close to its limit.
+- **Amber** (#D97706): spending close to its limit.
 - **Alert Red** (#DC2626): over plan, spending increases and errors.
 
 ### Neutral
@@ -184,9 +182,9 @@ A single green family on white and cool grey, with three working data colours. N
 - **Track** (#F3F4F6), **Field** (#F9FAFB), **Canvas** (#F5F5F5), **Surface** (#FFFFFF): bar tracks, input fills, app background, cards and landing ground.
 
 ### Named Rules
-**The Deep Green Action Rule.** New filled actions and green text use Deep Green (#006B47). Signal Green stays a colour for marks and bars; existing `.btn-primary` buttons still use it with white text and are a known contrast weakness.
+**The Deep Green Action Rule.** New filled actions and green text use Deep Green (#006B47). Signal Green stays a colour for marks and bars; `.btn-primary`, sign-in and the logo tile use Deep Green too.
 
-**The Two Bucket Palettes Rule.** App data uses blue, amber and green for Necessidades, Desejos and Economia. The landing split uses Deep Green, Mint and Pale Mint. Choose by surface and keep a single chart within one palette.
+**The Three Parts Rule.** Necessidades is Deep Green, Desejos is Mint and Poupança is Pale Mint, on the landing page and in the app (`resources/js/lib/parts.js`). Amber and red only ever mean careful and over the plan.
 
 ## Typography
 
@@ -243,7 +241,7 @@ Compact, solid and plainly worded.
 - **Shape:** 8px corners, semibold label.
 - **Primary (landing):** Deep Green with white 16px text, at least 48px high (56px in the hero). Hover is Forest, pressed is Night Green, focus is a 2px Focus Green outline offset by 2px.
 - **On Deep Green:** white fill with Forest text, Pale Mint on hover, white focus outline.
-- **App (`.btn-primary`):** Signal Green with white 13 to 14px text and 10px by 16px padding. Hover is Chart Green with a soft green shadow, pressed is Focus Green, focus is a 3px translucent green ring, disabled is 50% opacity. The planner overrides its fill to Deep Green.
+- **App (`.btn-primary`):** Deep Green with white 13 to 14px text and 10px by 16px padding. Hover is Forest, pressed is Night Green, focus is a 3px translucent green ring, disabled is 50% opacity.
 - **Secondary (`.btn-secondary`):** transparent with #737373 text and a 12% black border; hover darkens the text and border.
 - **Tinted (in-panel suggestions):** Mist fill with 13px semibold Deep Green text, at least 40px high; hover is Pale Mint.
 - **Text action:** Deep Green, semibold, underlined on hover.
@@ -269,7 +267,10 @@ White, 12px corners, hairline border, faint shadow, 20px padding (24px from 640p
 Three fields sized by percentage. Name and percentage sit at the top, the amount at the bottom; on phones the amount moves to the right. White grips on the two dividers drag or respond to arrow, Page, Home and End keys. The fields settle from thirds to 50/30/20 once on load over 1000ms, and skip that when reduced motion is requested.
 
 ### Month Verdict (signature)
-A status circle, one bold sentence, one line of detail and the amount available per day. Below it, a 12px stacked bar shows Necessidades, Desejos and Poupado against income, with a labelled legend. Tone is green, amber, red or grey, always paired with an icon and words.
+A status circle, one bold sentence, one line of detail and the amount available per day. Below it, `SplitFields` shows the three parts at their planned size, each with what is left, what was used and a progress line. Going over puts the amount in red on white. Tone is green, amber, red or grey, always paired with an icon and words.
+
+### Empty Screens (signature)
+`EmptySplit` shows the user's own split with the relevant part coloured and the others grey, then a sentence and one action.
 
 ### Category Breakdown (signature)
 Ranked rows with name and amount above a 6px dark grey bar, then share and change from the previous month below. Increases are red and decreases are Deep Green, each stated as "a mais" or "a menos".
@@ -290,6 +291,6 @@ Months and plans are rows divided by 1px rules, with right-aligned tabular amoun
 
 ### Don't:
 - **Don't** put white text on Signal Green (#00B679) in new work; it reaches only 2.6:1.
-- **Don't** mix the app bucket colours with the landing split greens inside one chart.
+- **Don't** use blue, amber or red for one of the three parts.
 - **Don't** give resting content cards more than the faint card shadow.
 - **Don't** use green, amber or red as the only sign of a good or bad month.

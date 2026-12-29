@@ -130,7 +130,7 @@ class ExpenseController extends Controller
     {
         $request->user()->expenses()->create($this->validated($request));
 
-        return redirect()->back()->with('success', 'Despesa registrada com sucesso!');
+        return redirect()->back()->with('success', 'Despesa registada com sucesso!');
     }
 
     public function update(Request $request, Expense $expense)
